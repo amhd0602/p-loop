@@ -116,11 +116,9 @@
         <input id="who" placeholder="例：家族、パートナー、友人" />
         <label for="title">約束・行動の内容</label>
         <input id="title" placeholder="例：朝の散歩に行く、返信する" />
-        <label for="triggerText">鳴動時に表示したい言葉</label>
-        <textarea id="triggerText" placeholder="例：今日も元気にいってらっしゃい！"></textarea>
         <label for="photoInput">スクショ・写真（任意）</label>
         <input id="photoInput" type="file" accept="image/*" />
-        <label for="receivedDate">受け取った日</label>
+        <label for="receivedDate">約束した日</label>
         <input id="receivedDate" type="date" />
         <label style="margin-top:14px;">いつ、この言葉を思い出しますか？</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -213,7 +211,7 @@
     async function addPromise() {
       const who = document.getElementById('who').value.trim() || '大切な人';
       const title = document.getElementById('title').value.trim();
-      const triggerText = document.getElementById('triggerText').value.trim() || '一歩踏み出そう！';
+      const triggerText = (document.getElementById('triggerText')?.value || '').trim() || '一歩踏み出そう！';
       if (!title) return showToast('約束の内容を入力してください');
 
       const file = document.getElementById('photoInput').files[0];
@@ -239,7 +237,7 @@
 
       document.getElementById('who').value = '';
       document.getElementById('title').value = '';
-      document.getElementById('triggerText').value = '';
+      if (document.getElementById('triggerText')) document.getElementById('triggerText').value = '';
       document.getElementById('photoInput').value = '';
       showToast('種を植えました');
       switchTab('home');
