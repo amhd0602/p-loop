@@ -101,12 +101,14 @@
     </header>
     <div class="tagline">行動を繰り返し、約束の種を育てて、花を咲かせよう！</div>
 
+    <div id="growingHeader" class="section-title" style="font-weight:700;margin:12px 0 8px;font-size:15px;">育てている約束（<span id="growingCount">0</span>件）</div>
+
+    <section id="view-home"></section>
+
     <div id="bloomBanner" class="banner" onclick="switchTab('archive')">
       <span>🏆 花が咲いた約束</span>
       <strong id="bloomCount">0件</strong>
     </div>
-
-    <section id="view-home"></section>
 
     <section id="view-register" class="hidden">
       <div class="card">
@@ -384,7 +386,10 @@
 
     function renderAll() {
       const bloomCount = promises.filter(p => p.stage === 'Bloom').length;
+      const growingCount = promises.filter(p => p.stage !== 'Bloom').length;
       document.getElementById('bloomCount').textContent = `${bloomCount}件`;
+      const growingEl = document.getElementById('growingCount');
+      if (growingEl) growingEl.textContent = String(growingCount);
       renderHome();
       renderAlarm();
       renderReport();
@@ -394,6 +399,8 @@
     function switchTab(tab) {
       const banner = document.getElementById('bloomBanner');
       if (banner) banner.classList.toggle('hidden', tab !== 'home');
+      const growingHeader = document.getElementById('growingHeader');
+      if (growingHeader) growingHeader.classList.toggle('hidden', tab !== 'home');
       ['home', 'register', 'alarm', 'report', 'archive'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
       });
