@@ -195,7 +195,7 @@
           osc.stop(t + 0.6);
         });
         if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
-        showToast('チャイムを再生しました');
+        showToast(`再生処理完了 (${audioCtx.state})`);
       } catch (e) {
         showToast('再生できません（消音設定や音量を確認）');
       }
