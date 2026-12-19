@@ -425,9 +425,7 @@
         ? `<div class="detail-row" style="padding:10px;"><span class="detail-label">スクショ・写真</span><img class="detail-photo" src="${item.photo}" alt="スクショ・写真" /></div>`
         : `<div class="detail-row"><span class="detail-label">スクショ・写真</span>未添付</div>`;
 
-      const alarmBtn = document.getElementById('detailAlarmBtn');
-      const growBtn = document.getElementById('detailGrowBtn');
-      alarmBtn.onclick = () => { const targetId = currentDetailId; closeDetailModal(); openAlarm(targetId); };
+const growBtn = document.getElementById('detailGrowBtn');
       growBtn.onclick = () => {
         growPromise(currentDetailId);
         const updated = promises.find(promise => promise.id === currentDetailId);
@@ -546,8 +544,7 @@
       <div id="detailFields" class="detail-list"></div>
       <div id="detailPhotoWrap"></div>
       <div class="row" style="margin-top:14px;">
-        <button class="btn-ghost" id="detailAlarmBtn">🔔 鳴動テスト</button>
-        <button class="btn-bloom" id="detailGrowBtn">✨ 動いた (+1)</button>
+<button class="btn-bloom" id="detailGrowBtn" style="flex:1;">✨ 動いた (+1)</button>
       </div>
     </div>
   </div>
