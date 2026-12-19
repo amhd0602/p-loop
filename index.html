@@ -310,7 +310,7 @@
         <div class="promise-item">
           <div class="promise-top">
             <div>
-              <div class="stage">${p.stage === 'Seed' ? '🌱 Seed' : '🌿 Sprout'} ・ ${escapeHtml(p.who)}（行動 ${p.actions}/3）</div>
+              <div class="stage">${p.stage === 'Seed' ? '🌱 種' : '🌿 芽'} ・ ${escapeHtml(p.who)}（行動 ${p.actions}/3）</div>
               <div style="font-size:16px;font-weight:700;margin-top:4px;">${escapeHtml(p.title)}</div>
             </div>
             <button class="btn-ghost" style="padding:6px 10px;" onclick="deletePromise('${p.id}')">×</button>
@@ -372,7 +372,7 @@
       }
       el.innerHTML = bloomed.map(p => `
         <div class="promise-item">
-          <div class="stage">🌸 Bloom ・ ${escapeHtml(p.who)}</div>
+          <div class="stage">🌸 開花 ・ ${escapeHtml(p.who)}</div>
           <div style="font-size:16px;font-weight:700;margin-top:4px;">${escapeHtml(p.title)}</div>
           <div class="muted" style="margin-top:4px;">完了日: ${(p.bloomedAt || '').slice(0, 10)} / 行動回数: ${p.actions}</div>
           ${p.photo ? `<img class="thumb" src="${p.photo}" alt="添付画像" />` : ''}
