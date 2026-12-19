@@ -1,7 +1,7 @@
 {
   "name": "P-Loop",
   "short_name": "P-Loop",
-  "description": "約束を育てる D-3 アプリ",
+  "description": "行動を起こし、約束の花を咲かせる",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
