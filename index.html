@@ -120,7 +120,19 @@
         <textarea id="triggerText" placeholder="例：今日も元気にいってらっしゃい！"></textarea>
         <label for="photoInput">スクショ・写真（任意）</label>
         <input id="photoInput" type="file" accept="image/*" />
-        <button class="btn-primary" onclick="addPromise()">種を登録する</button>
+        <label for="receivedDate">受け取った日</label>
+        <input id="receivedDate" type="date" />
+        <label style="margin-top:14px;">いつ、この言葉を思い出しますか？</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="remindDate" type="date" />
+          <input id="remindTime" type="time" value="08:30" />
+        </div>
+        <label for="repeatMode">くり返し</label>
+        <select id="repeatMode">
+          <option value="none">なし</option>
+          <option value="daily">毎日</option>
+        </select>
+        <button class="btn-primary" onclick="addPromise()">種を植える</button>
       </div>
     </section>
 
@@ -207,9 +219,14 @@
       const file = document.getElementById('photoInput').files[0];
       const photo = await readFileAsDataURL(file);
 
+      const receivedDate = document.getElementById('receivedDate')?.value || '';
+      const remindDate = document.getElementById('remindDate')?.value || '';
+      const remindTime = document.getElementById('remindTime')?.value || '08:30';
+      const repeatMode = document.getElementById('repeatMode')?.value || 'none';
       const item = {
         id: String(Date.now()),
         who, title, triggerText,
+        receivedDate, remindDate, remindTime, repeatMode,
         stage: 'Seed',
         actions: 0,
         photo,
