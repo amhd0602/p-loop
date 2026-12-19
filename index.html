@@ -169,23 +169,36 @@
       showToast._t = setTimeout(() => el.classList.add('hidden'), 1800);
     }
 
-    function playChime() {
+    async function playChime() {
       try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          showToast('この端末は音声再生に非対応です');
+          return;
+        }
+        audioCtx = audioCtx || new AudioCtx();
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
         const now = audioCtx.currentTime;
         [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const t = now + i * 0.16;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.14);
-          gain.gain.setValueAtTime(0.001, now + i * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.14 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.45);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.25, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
           osc.connect(gain).connect(audioCtx.destination);
-          osc.start(now + i * 0.14);
-          osc.stop(now + i * 0.14 + 0.5);
+          osc.start(t);
+          osc.stop(t + 0.6);
         });
-      } catch (e) {}
+        if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+        showToast('チャイムを再生しました');
+      } catch (e) {
+        showToast('再生できません（消音設定や音量を確認）');
+      }
     }
 
     function readFileAsDataURL(file) {
