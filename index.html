@@ -303,7 +303,7 @@
       const active = promises.filter(p => p.stage !== 'Bloom');
       const el = document.getElementById('view-home');
       if (!active.length) {
-        el.innerHTML = `<div class="card"><h3>育て中の約束はありません</h3><p class="muted">「登録」タブから新しい種を植えてみましょう。</p></div>`;
+        el.innerHTML = `<div class="card"><h3>育んでいる約束はありません</h3><p class="muted">「登録」タブから新しい種を植えてみましょう。</p></div>`;
         return;
       }
       el.innerHTML = active.map(p => `
