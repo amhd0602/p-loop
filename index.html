@@ -272,6 +272,7 @@
     }
 
     function deletePromise(id) {
+      if (!confirm('この約束を削除していいですか？')) return;
       promises = promises.filter(x => x.id !== id);
       if (selectedId === id) selectedId = promises[0]?.id || null;
       savePromises();
