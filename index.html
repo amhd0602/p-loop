@@ -285,6 +285,10 @@
       document.getElementById('title').value = '';
       if (document.getElementById('triggerText')) document.getElementById('triggerText').value = '';
       document.getElementById('photoInput').value = '';
+      if (document.getElementById('receivedDate')) document.getElementById('receivedDate').value = '';
+      if (document.getElementById('remindDate')) document.getElementById('remindDate').value = '';
+      if (document.getElementById('remindTime')) document.getElementById('remindTime').value = '08:30';
+      if (document.getElementById('repeatMode')) document.getElementById('repeatMode').value = 'none';
       showToast('種を植えました');
       switchTab('home');
     }
@@ -380,59 +384,54 @@
     }
 
     function openDetailModal(id) {
-      const item = promises.find(p => p.id === id);
+      const item = promises.find(promise => promise.id === id);
       if (!item) return;
       currentDetailId = id;
 
       const stageText = item.stage === 'Bloom' ? '🌸 開花' : (item.stage === 'Seed' ? '🌱 種' : '🌿 芽');
-      document.getElementById('detailStage').textContent = `${stageText} ・ ${item.who || '相手未設定'}`;
-      document.getElementById('detailTitle').textContent = item.title || '';
+      document.getElementById('detailStage').textContent = `${stageText} ・ 行動 ${item.actions || 0}/3`;
+      document.getElementById('detailTitle').textContent = item.title || '（未入力）';
       document.getElementById('detailMeta').textContent = `作成日時: ${formatDateJa(item.createdAt)}`;
 
+      // フォームに存在しない自動補完の triggerText は詳細モーダルでは隠す
       const trigEl = document.getElementById('detailTrigger');
-      if (trigEl) {
-        trigEl.textContent = item.triggerText ? `「${item.triggerText}」` : 'トリガーメッセージはありません。';
-        trigEl.classList.remove('hidden');
-      }
+      if (trigEl) trigEl.classList.add('hidden');
 
-      const labelMap = {
-        who: '相手',
-        title: '約束の内容',
-        triggerText: '呼びかけ・メッセージ',
-        stage: '成長ステージ',
-        actions: '行動回数',
-        createdAt: '作成日時',
-        bloomedAt: '開花日時'
-      };
-      const skipKeys = new Set(['id', 'photo']);
-      const orderedKeys = ['who', 'title', 'triggerText', 'stage', 'actions', 'createdAt', 'bloomedAt'];
-      const extraKeys = Object.keys(item).filter(k => !skipKeys.has(k) && !orderedKeys.includes(k));
-      const allKeys = [...orderedKeys.filter(k => k in item), ...extraKeys];
+      const repeatLabel = item.repeatMode === 'daily' ? '毎日' : 'なし';
+      const remindText = (item.remindDate || item.remindTime)
+        ? `${item.remindDate || '日付未設定'} ${item.remindTime || ''}`.trim()
+        : '未設定';
+
+      const rows = [
+        ['誰との約束？', item.who || '未入力'],
+        ['約束・行動の内容', item.title || '未入力'],
+        ['約束した日', item.receivedDate || '未設定'],
+        ['思い出す日時', remindText],
+        ['くり返し', repeatLabel],
+        ['作成日時', formatDateJa(item.createdAt)],
+      ];
+      if (item.bloomedAt) {
+        rows.push(['開花日時', formatDateJa(item.bloomedAt)]);
+      }
 
       const fieldsEl = document.getElementById('detailFields');
       if (fieldsEl) {
-        fieldsEl.innerHTML = allKeys.map(key => {
-          let val = item[key];
-          if (val === null || val === undefined || val === '') val = '未設定';
-          else if (key === 'createdAt' || key === 'bloomedAt') val = formatDateJa(val);
-          else if (key === 'stage') val = val === 'Bloom' ? '🌸 開花' : (val === 'Seed' ? '🌱 種' : '🌿 芽');
-          else if (typeof val === 'object') val = JSON.stringify(val);
-          const label = labelMap[key] || key;
-          return `<div class="detail-row"><span class="detail-label">${escapeHtml(label)}</span>${escapeHtml(String(val))}</div>`;
-        }).join('');
+        fieldsEl.innerHTML = rows.map(([label, val]) =>
+          `<div class="detail-row"><span class="detail-label">${escapeHtml(label)}</span>${escapeHtml(String(val))}</div>`
+        ).join('');
       }
 
       const photoWrap = document.getElementById('detailPhotoWrap');
       photoWrap.innerHTML = item.photo
-        ? `<img class="detail-photo" src="${item.photo}" alt="添付画像" />`
-        : '';
+        ? `<div class="detail-row" style="padding:10px;"><span class="detail-label">スクショ・写真</span><img class="detail-photo" src="${item.photo}" alt="スクショ・写真" /></div>`
+        : `<div class="detail-row"><span class="detail-label">スクショ・写真</span>未添付</div>`;
 
       const alarmBtn = document.getElementById('detailAlarmBtn');
       const growBtn = document.getElementById('detailGrowBtn');
       alarmBtn.onclick = () => { const targetId = currentDetailId; closeDetailModal(); openAlarm(targetId); };
       growBtn.onclick = () => {
         growPromise(currentDetailId);
-        const updated = promises.find(p => p.id === currentDetailId);
+        const updated = promises.find(promise => promise.id === currentDetailId);
         if (!updated || updated.stage === 'Bloom') closeDetailModal();
         else openDetailModal(currentDetailId);
       };
