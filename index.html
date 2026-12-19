@@ -1,18 +1,389 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>P-Loop</title>
-<style>
-body { font-family: system-ui, sans-serif; background: #0f3d3e; color: #f4f7f5; margin: 0; padding: 24px; }
-.card { background: #164f50; border-radius: 16px; padding: 20px; max-width: 480px; margin: 0 auto; }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>P-Loop (D-3)</title>
+  <style>
+    :root {
+      --bg: #0b2d2e;
+      --surface: #124345;
+      --surface-2: #195658;
+      --text: #f3f7f6;
+      --muted: #a6c4c3;
+      --accent: #4fd1c5;
+      --accent-dark: #0b2d2e;
+      --bloom: #f6ad55;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 16px 84px;
+    }
+    .app { max-width: 520px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand { font-weight: 700; font-size: 18px; letter-spacing: 0.04em; }
+    .badge {
+      font-size: 12px; color: var(--accent);
+      background: rgba(79,209,197,0.14); padding: 4px 10px; border-radius: 999px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+    .banner {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; cursor: pointer;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+    input, textarea, select {
+      width: 100%; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); padding: 12px; font-size: 15px;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    button {
+      border: 0; border-radius: 12px; padding: 12px 14px; font-size: 15px;
+      font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-dark); width: 100%; margin-top: 12px; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text); }
+    .btn-bloom { background: var(--bloom); color: #1f1608; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .promise-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    .promise-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+    .stage { font-size: 12px; color: var(--accent); font-weight: 600; }
+    .thumb { max-width: 100%; max-height: 180px; border-radius: 10px; margin-top: 8px; display: block; }
+    .alarm-box { text-align: center; padding: 20px 12px; }
+    .alarm-quote { font-size: 20px; font-weight: 700; margin: 12px 0 20px; line-height: 1.5; }
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(11,45,46,0.95); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 6px;
+    }
+    .nav button { background: transparent; color: var(--muted); font-size: 12px; padding: 8px 6px; flex: 1; }
+    .nav button.active { color: var(--accent); background: rgba(79,209,197,0.12); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: var(--accent-dark); font-weight: 700;
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; z-index: 99;
+    }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
-<div class="card">
-<h1>P-Loop</h1>
-<p>GitHub Pages 公開テスト用 index.html です。</p>
-</div>
+  <div id="toast" class="toast hidden"></div>
+  <div class="app">
+    <header>
+      <div class="brand">P-Loop</div>
+      <div class="badge">D-3 Prototype</div>
+    </header>
+
+    <div id="bloomBanner" class="banner" onclick="switchTab('archive')">
+      <span>🏆 花が咲いた約束</span>
+      <strong id="bloomCount">0件</strong>
+    </div>
+
+    <section id="view-home"></section>
+
+    <section id="view-register" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 6px;">🌱 約束の種を植える</h2>
+        <div class="muted">相手の言葉やきっかけを残して、行動のスイッチにします。</div>
+        <label for="who">誰との約束？</label>
+        <input id="who" placeholder="例：家族、パートナー、友人" />
+        <label for="title">約束・行動の内容</label>
+        <input id="title" placeholder="例：朝の散歩に行く、返信する" />
+        <label for="triggerText">鳴動時に表示したい言葉</label>
+        <textarea id="triggerText" placeholder="例：今日も元気にいってらっしゃい！"></textarea>
+        <label for="photoInput">スクショ・写真（任意）</label>
+        <input id="photoInput" type="file" accept="image/*" />
+        <button class="btn-primary" onclick="addPromise()">種を登録する</button>
+      </div>
+    </section>
+
+    <section id="view-alarm" class="hidden"></section>
+    <section id="view-report" class="hidden"></section>
+    <section id="view-archive" class="hidden"></section>
+  </div>
+
+  <nav class="nav">
+    <button id="nav-home" class="active" onclick="switchTab('home')">ホーム</button>
+    <button id="nav-register" onclick="switchTab('register')">登録</button>
+    <button id="nav-alarm" onclick="switchTab('alarm')">鳴動</button>
+    <button id="nav-report" onclick="switchTab('report')">報告</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'p_loop_promises_v2';
+    let promises = loadPromises();
+    let selectedId = promises[0]?.id || null;
+    let audioCtx = null;
+
+    function loadPromises() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [{
+        id: 'demo-1',
+        who: '大切な人',
+        title: '5分だけ片付けて写真を撮る',
+        triggerText: '少しだけでも動けたら十分だよ。',
+        stage: 'Seed',
+        actions: 0,
+        photo: '',
+        createdAt: new Date().toISOString(),
+        bloomedAt: null
+      }];
+    }
+
+    function savePromises() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(promises));
+      } catch (e) {
+        showToast('保存容量の上限に近づいています');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+
+    function playChime() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.45);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.5);
+        });
+      } catch (e) {}
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function addPromise() {
+      const who = document.getElementById('who').value.trim() || '大切な人';
+      const title = document.getElementById('title').value.trim();
+      const triggerText = document.getElementById('triggerText').value.trim() || '一歩踏み出そう！';
+      if (!title) return showToast('約束の内容を入力してください');
+
+      const file = document.getElementById('photoInput').files[0];
+      const photo = await readFileAsDataURL(file);
+
+      const item = {
+        id: String(Date.now()),
+        who, title, triggerText,
+        stage: 'Seed',
+        actions: 0,
+        photo,
+        createdAt: new Date().toISOString(),
+        bloomedAt: null
+      };
+      promises.unshift(item);
+      selectedId = item.id;
+      savePromises();
+
+      document.getElementById('who').value = '';
+      document.getElementById('title').value = '';
+      document.getElementById('triggerText').value = '';
+      document.getElementById('photoInput').value = '';
+      showToast('種を植えました');
+      switchTab('home');
+    }
+
+    function growPromise(id) {
+      const p = promises.find(x => x.id === id);
+      if (!p) return;
+      p.actions += 1;
+      if (p.actions >= 3) {
+        p.stage = 'Bloom';
+        p.bloomedAt = new Date().toISOString();
+        showToast('花が咲きました！');
+      } else {
+        p.stage = 'Sprout';
+        showToast('行動を記録しました');
+      }
+      savePromises();
+      renderAll();
+    }
+
+    function restorePromise(id) {
+      const p = promises.find(x => x.id === id);
+      if (!p) return;
+      p.stage = 'Sprout';
+      p.bloomedAt = null;
+      savePromises();
+      showToast('育て直しに戻しました');
+      renderAll();
+    }
+
+    function deletePromise(id) {
+      promises = promises.filter(x => x.id !== id);
+      if (selectedId === id) selectedId = promises[0]?.id || null;
+      savePromises();
+      showToast('削除しました');
+      renderAll();
+    }
+
+    function openAlarm(id) {
+      selectedId = id;
+      playChime();
+      switchTab('alarm');
+    }
+
+    function copyReport(text) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('報告文をコピーしました'));
+      } else {
+        showToast('報告文を選択してコピーしてください');
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function renderHome() {
+      const active = promises.filter(p => p.stage !== 'Bloom');
+      const el = document.getElementById('view-home');
+      if (!active.length) {
+        el.innerHTML = `<div class="card"><h3>育て中の約束はありません</h3><p class="muted">「登録」タブから新しい種を植えてみましょう。</p></div>`;
+        return;
+      }
+      el.innerHTML = active.map(p => `
+        <div class="promise-item">
+          <div class="promise-top">
+            <div>
+              <div class="stage">${p.stage === 'Seed' ? '🌱 Seed' : '🌿 Sprout'} ・ ${escapeHtml(p.who)}（行動 ${p.actions}/3）</div>
+              <div style="font-size:16px;font-weight:700;margin-top:4px;">${escapeHtml(p.title)}</div>
+            </div>
+            <button class="btn-ghost" style="padding:6px 10px;" onclick="deletePromise('${p.id}')">×</button>
+          </div>
+          ${p.photo ? `<img class="thumb" src="${p.photo}" alt="添付画像" />` : ''}
+          <div class="row">
+            <button class="btn-ghost" onclick="openAlarm('${p.id}')">🔔 鳴動テスト</button>
+            <button class="btn-bloom" onclick="growPromise('${p.id}')">✨ 動いた (+1)</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAlarm() {
+      const p = promises.find(x => x.id === selectedId) || promises[0];
+      const el = document.getElementById('view-alarm');
+      if (!p) {
+        el.innerHTML = `<div class="card alarm-box">鳴動対象の約束がありません。</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <div class="card alarm-box">
+          <div class="badge">${escapeHtml(p.who)} からのきっかけ</div>
+          <div class="alarm-quote">「${escapeHtml(p.triggerText)}」</div>
+          <div class="muted">${escapeHtml(p.title)}</div>
+          <div class="row" style="justify-content:center;margin-top:18px;">
+            <button class="btn-ghost" onclick="playChime()">🔊 もう一度鳴らす</button>
+            <button class="btn-bloom" onclick="growPromise('${p.id}');switchTab('report');">今すぐ動いて報告へ</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReport() {
+      const p = promises.find(x => x.id === selectedId) || promises[0];
+      const el = document.getElementById('view-report');
+      if (!p) {
+        el.innerHTML = `<div class="card">報告できる約束がありません。</div>`;
+        return;
+      }
+      const draft = `${p.who}へ：約束していた「${p.title}」を1歩進めました！（進捗: ${p.actions}/3 / 状態: ${p.stage}）`;
+      el.innerHTML = `
+        <div class="card">
+          <h2 style="margin:0 0 8px;">✉️ 報告ドラフト</h2>
+          <textarea id="reportDraft">${escapeHtml(draft)}</textarea>
+          <div class="row">
+            <button class="btn-primary" onclick="copyReport(document.getElementById('reportDraft').value)">報告文をコピー</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArchive() {
+      const bloomed = promises.filter(p => p.stage === 'Bloom');
+      const el = document.getElementById('view-archive');
+      if (!bloomed.length) {
+        el.innerHTML = `<div class="card"><h3>まだ花が咲いた約束はありません</h3><p class="muted">行動を3回記録するとここに咲きます。</p></div>`;
+        return;
+      }
+      el.innerHTML = bloomed.map(p => `
+        <div class="promise-item">
+          <div class="stage">🌸 Bloom ・ ${escapeHtml(p.who)}</div>
+          <div style="font-size:16px;font-weight:700;margin-top:4px;">${escapeHtml(p.title)}</div>
+          <div class="muted" style="margin-top:4px;">完了日: ${(p.bloomedAt || '').slice(0, 10)} / 行動回数: ${p.actions}</div>
+          ${p.photo ? `<img class="thumb" src="${p.photo}" alt="添付画像" />` : ''}
+          <div class="row">
+            <button class="btn-ghost" onclick="restorePromise('${p.id}')">🌱 育て直す</button>
+            <button class="btn-ghost" onclick="deletePromise('${p.id}')">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      const bloomCount = promises.filter(p => p.stage === 'Bloom').length;
+      document.getElementById('bloomCount').textContent = `${bloomCount}件`;
+      renderHome();
+      renderAlarm();
+      renderReport();
+      renderArchive();
+    }
+
+    function switchTab(tab) {
+      ['home', 'register', 'alarm', 'report', 'archive'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      ['home', 'register', 'alarm', 'report'].forEach(t => {
+        document.getElementById(`nav-${t}`)?.classList.toggle('active', t === tab);
+      });
+      renderAll();
+    }
+
+    renderAll();
+  </script>
 </body>
 </html>
