@@ -189,7 +189,7 @@
     <button id="nav-home" class="active" onclick="switchTab('home')">ホーム</button>
     <button id="nav-register" onclick="switchTab('register')">種まき</button>
     <button id="nav-alarm" onclick="switchTab('alarm')">鳴動</button>
-    <button id="nav-report" onclick="switchTab('report')">報告</button>
+    <button id="nav-report" onclick="switchTab('report')">進捗報告</button>
   </nav>
 
   <script>
@@ -336,9 +336,9 @@
 
     function copyReport(text) {
       if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('報告文をコピーしました'));
+        navigator.clipboard.writeText(text).then(() => showToast('進捗報告文をコピーしました'));
       } else {
-        showToast('報告文を選択してコピーしてください');
+        showToast('進捗報告文を選択してコピーしてください');
       }
     }
 
@@ -458,7 +458,7 @@ const growBtn = document.getElementById('detailGrowBtn');
           <div class="muted">${escapeHtml(p.title)}</div>
           <div class="row" style="justify-content:center;margin-top:18px;">
             <button class="btn-ghost" onclick="playChime()">🔊 もう一度鳴らす</button>
-            <button class="btn-bloom" onclick="growPromise('${p.id}');switchTab('report');">今すぐ動いて報告へ</button>
+            <button class="btn-bloom" onclick="growPromise('${p.id}');switchTab('report');">今すぐ動いて進捗報告へ</button>
           </div>
         </div>
       `;
@@ -468,16 +468,16 @@ const growBtn = document.getElementById('detailGrowBtn');
       const p = promises.find(x => x.id === selectedId) || promises[0];
       const el = document.getElementById('view-report');
       if (!p) {
-        el.innerHTML = `<div class="card">報告できる約束がありません。</div>`;
+        el.innerHTML = `<div class="card">進捗報告できる約束がありません。</div>`;
         return;
       }
       const draft = `${p.who}へ：約束していた「${p.title}」を1歩進めました！（進捗: ${p.actions}/3 / 状態: ${p.stage}）`;
       el.innerHTML = `
         <div class="card">
-          <h2 style="margin:0 0 8px;">✉️ 報告ドラフト</h2>
+          <h2 style="margin:0 0 8px;">✉️ 進捗報告ドラフト</h2>
           <textarea id="reportDraft">${escapeHtml(draft)}</textarea>
           <div class="row">
-            <button class="btn-primary" onclick="copyReport(document.getElementById('reportDraft').value)">報告文をコピー</button>
+            <button class="btn-primary" onclick="copyReport(document.getElementById('reportDraft').value)">進捗報告文をコピー</button>
           </div>
         </div>
       `;
