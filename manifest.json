@@ -1,7 +1,7 @@
 {
   "name": "P-Loop",
   "short_name": "P-Loop",
-  "description": "行動を起こし、約束の花を咲かせる",
+  "description": "行動を起こし、約束の花を咲かせよう！",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
