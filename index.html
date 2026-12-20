@@ -180,7 +180,7 @@
 
     <section id="view-register" class="hidden">
       <div class="card">
-        <h2 style="margin:0 0 6px;">🌱 約束の種を植える</h2>
+        <h2 style="margin:0 0 6px;">🌱 約束の登録</h2>
         <div class="muted">相手の言葉やきっかけを残して、行動のスイッチにします。</div>
         <label for="who">誰との約束？</label>
         <input id="who" placeholder="例：家族、パートナー、友人" />
@@ -208,7 +208,7 @@
           <option value="semiannually">6か月ごと</option>
           <option value="yearly">毎年</option>
         </select>
-        <button class="btn-primary" onclick="addPromise()">種を植える</button>
+        <button class="btn-primary" onclick="addPromise()">登録</button>
       </div>
     </section>
 
@@ -219,7 +219,7 @@
 
   <nav class="nav">
     <button id="nav-home" class="active" onclick="switchTab('home')">ホーム</button>
-    <button id="nav-register" onclick="switchTab('register')">種まき</button>
+    <button id="nav-register" onclick="switchTab('register')">登録</button>
     <button id="nav-alarm" onclick="switchTab('alarm')">鳴動</button>
     <button id="nav-report" onclick="switchTab('report')">進捗報告</button>
   </nav>
@@ -509,7 +509,7 @@
       const active = promises.filter(p => p.stage !== 'Bloom');
       const el = document.getElementById('view-home');
       if (!active.length) {
-        el.innerHTML = `<div class="card"><h3>育てている約束はありません</h3><p class="muted">「種まき」タブから新しい種を植えてみましょう。</p></div>`;
+        el.innerHTML = `<div class="card"><h3>育てている約束はありません</h3><p class="muted">「登録」タブから新しい種を植えてみましょう。</p></div>`;
         return;
       }
       el.innerHTML = active.map(p => `
@@ -729,7 +729,7 @@ const editBtn = document.getElementById('detailEditBtn');
       <div id="detailActions">
         <button type="button" id="detailEditBtn" class="btn-ghost">✏️ 編集する</button>
         <button type="button" id="detailGrowBtn" class="btn-bloom">✨ 行動した (+1)</button>
-        <button type="button" id="detailBloomBtn" class="btn-primary">🌸 開花した</button>
+        <button type="button" id="detailBloomBtn" class="btn-primary">🌸 完了した</button>
       </div>
     </div>
   </div>
