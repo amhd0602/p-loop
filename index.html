@@ -428,10 +428,12 @@
 
 const growBtn = document.getElementById('detailGrowBtn');
       growBtn.onclick = () => {
-        growPromise(currentDetailId);
-        const updated = promises.find(promise => promise.id === currentDetailId);
-        if (!updated || updated.stage === 'Bloom') closeDetailModal();
-        else openDetailModal(currentDetailId);
+        const targetId = currentDetailId;
+        if (!targetId) return;
+        growPromise(targetId);
+        selectedId = targetId;
+        closeDetailModal();
+        switchTab('report');
       };
 
       const backdrop = document.getElementById('detailModal');
