@@ -474,10 +474,12 @@ const growBtn = document.getElementById('detailGrowBtn');
         el.innerHTML = `<div class="card">進捗報告できる約束がありません。</div>`;
         return;
       }
+      const recipient = escapeHtml((item.who && item.who.trim()) ? item.who.trim() : '〇〇');
       const draft = `${item.title || '〇〇'}の件、ちょっと進んだので報告します。`;
       el.innerHTML = `
         <div class="card">
-          <h2 style="margin:0 0 8px;">✉️ 進捗報告ドラフト</h2>
+          <h2 style="margin:0 0 4px;">✉️ 進捗報告ドラフト</h2>
+          <div class="muted" style="margin:0 0 10px;">宛先：${recipient}</div>
           <textarea id="reportDraft"></textarea>
           <div class="row">
             <button class="btn-primary" onclick="copyReport(document.getElementById('reportDraft').value)">進捗報告文をコピー</button>
