@@ -955,9 +955,7 @@ const editBtn = document.getElementById('detailEditBtn');
           });
         }
       }
-      if (typeof window.openReminderFullscreen === "function") {
-        window.openReminderFullscreen({ partner, title, when, id: payload.id || "" });
-      }
+      
     };
   }
 })();
