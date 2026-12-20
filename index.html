@@ -1103,5 +1103,79 @@ const editBtn = document.getElementById('detailEditBtn');
 })();
 </script>
 
+
+<script>
+/* P-LOOP-PUSH-SYNC */
+(function() {
+  const WORKER_BASE = "https://p-loop-push.amhd0602-ploop.workers.dev";
+  const VAPID_PUBLIC_KEY = "BHLvrJHXWY45ILjCcn1buXJJ_OA8HP_fqoLw5Nz30QwllfnDlwR6hUAq0q4lDH3lOApNjO545OJcjkl7YKZJAzQ";
+  const DEVICE_ID_KEY = "p_loop_device_id_v1";
+
+  function getDeviceId() {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = atob(base64);
+    return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+  }
+
+  function extractReminders() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("p_loop_promises_v2") || "[]");
+      const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.items) ? raw.items : []);
+      return list
+        .map(item => ({
+          id: String(item?.id ?? ""),
+          partner: item?.partner || item?.who || "相手未設定",
+          title: item?.title || item?.content || item?.text || "約束の内容",
+          remindAt: item?.remindAt || item?.reminderAt || item?.remindDate || ""
+        }))
+        .filter(r => r.remindAt);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  window.syncPushSubscriptionAndReminders = async function() {
+    if (!WORKER_BASE.startsWith("https://")) return;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    if (Notification.permission !== "granted") return;
+
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+    }
+
+    const deviceId = getDeviceId();
+    await fetch(`${WORKER_BASE}/subscribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ deviceId, subscription: sub })
+    });
+    await fetch(`${WORKER_BASE}/reminders/sync`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ deviceId, reminders: extractReminders() })
+    });
+  };
+
+  window.addEventListener("load", () => {
+    setTimeout(() => window.syncPushSubscriptionAndReminders().catch(() => {}), 800);
+  });
+})();
+</script>
+
 </body>
 </html>
