@@ -158,7 +158,24 @@
       white-space: nowrap !important;
       box-sizing: border-box !important;
     }
-  </style>
+  
+/* P-LOOP-INPUT-OVERFLOW-FIX */
+.card, .card * , .modal, .modal * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+#receivedDate, #remindDate, #remindTime,
+#editReceivedDate, #editRemindDate, #editRemindTime,
+input[type="date"], input[type="time"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+</style>
 </head>
 <body>
   <div id="toast" class="toast hidden"></div>
@@ -191,7 +208,7 @@
         <label for="receivedDate">約束した日</label>
         <input id="receivedDate" type="date" />
         <label style="margin-top:14px;">リマインダー</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;">
           <input id="remindDate" type="date" />
           <input id="remindTime" type="time" value="08:30" />
         </div>
@@ -754,7 +771,7 @@ const editBtn = document.getElementById('detailEditBtn');
         </label>
         <div class="detail-row">
           <span class="detail-label">リマインダー</span>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:4px;">
             <input id="editRemindDate" type="date" style="width:100%;box-sizing:border-box;" />
             <input id="editRemindTime" type="time" style="width:100%;box-sizing:border-box;" />
           </div>
@@ -772,7 +789,7 @@ const editBtn = document.getElementById('detailEditBtn');
           </div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px;">
         <button type="button" class="btn-ghost" onclick="closeEditModal()">キャンセル</button>
         <button type="button" class="btn-primary" onclick="saveEditModal()">保存する</button>
       </div>
