@@ -363,6 +363,12 @@ input[type="time"]::-webkit-date-and-time-value {
     function savePromises() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(promises));
+        clearTimeout(window.__ploopSyncTimer);
+        window.__ploopSyncTimer = setTimeout(() => {
+          if (typeof window.syncPushSubscriptionAndReminders === "function") {
+            window.syncPushSubscriptionAndReminders().catch(() => {});
+          }
+        }, 300);
       } catch (e) {
         showToast('保存容量の上限に近づいています');
       }
@@ -1127,16 +1133,32 @@ const editBtn = document.getElementById('detailEditBtn');
     return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
   }
 
+  function buildRemindAt(item) {
+    const direct = item?.remindAt || item?.reminderAt || "";
+    if (direct) return String(direct).trim();
+
+    const date = String(item?.remindDate || item?.remind_date || "").trim();
+    if (!date) return "";
+
+    const time = String(item?.remindTime || item?.remind_time || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date) && /^\d{2}:\d{2}$/.test(time)) {
+      return `${date}T${time}:00+09:00`;
+    }
+    return date;
+  }
+
   function extractReminders() {
     try {
       const raw = JSON.parse(localStorage.getItem("p_loop_promises_v2") || "[]");
       const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.items) ? raw.items : []);
       return list
+        .filter(item => item?.stage !== "Bloom")
         .map(item => ({
           id: String(item?.id ?? ""),
-          partner: item?.partner || item?.who || "相手未設定",
+          partner: item?.who || item?.partner || "相手未設定",
           title: item?.title || item?.content || item?.text || "約束の内容",
-          remindAt: item?.remindAt || item?.reminderAt || item?.remindDate || ""
+          remindAt: buildRemindAt(item),
+          repeatMode: item?.repeatMode || "none"
         }))
         .filter(r => r.remindAt);
     } catch (_) {
