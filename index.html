@@ -465,16 +465,13 @@ const growBtn = document.getElementById('detailGrowBtn');
     }
 
     function renderReport() {
-      const draftEl = document.getElementById('reportDraft');
-      const p = promises.find(x => x.id === selectedId) || promises[0];
-      if (draftEl) draftEl.value = `「${(p && p.title) ? p.title : '〇〇'}の件、ちょっと進んだので報告します。」`;
-      const p = promises.find(x => x.id === selectedId) || promises[0];
       const el = document.getElementById('view-report');
-      if (!p) {
+      const item = promises.find(x => x.id === selectedId) || promises[0];
+      if (!item) {
         el.innerHTML = `<div class="card">進捗報告できる約束がありません。</div>`;
         return;
       }
-      const draft = `${p.who}へ：約束していた「${p.title}」を1歩進めました！（進捗: ${p.actions}/3 / 状態: ${p.stage}）`;
+      const draft = `「${item.title || '〇〇'}の件、ちょっと進んだので報告します。」`;
       el.innerHTML = `
         <div class="card">
           <h2 style="margin:0 0 8px;">✉️ 進捗報告ドラフト</h2>
@@ -484,6 +481,8 @@ const growBtn = document.getElementById('detailGrowBtn');
           </div>
         </div>
       `;
+      const draftEl = document.getElementById('reportDraft');
+      if (draftEl) draftEl.value = draft;
     }
 
     function renderArchive() {
