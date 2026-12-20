@@ -1019,27 +1019,21 @@ const editBtn = document.getElementById('detailEditBtn');
 /* P-LOOP-OPEN-REMINDER-IMPL */
 (function() {
   function pickPromise(id) {
-    if (!id) return null;
-    const pools = [window.promises, window.items, window.records, window.data];
+    const pools = [typeof promises !== "undefined" ? promises : null, window.promises];
+    let list = null;
     for (const arr of pools) {
-      if (Array.isArray(arr)) {
-        const hit = arr.find(x => String(x?.id ?? x?.promiseId ?? "") === String(id));
-        if (hit) return hit;
-      }
+      if (Array.isArray(arr) && arr.length) { list = arr; break; }
     }
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k || !/loop|promise|p-/i.test(k)) continue;
-        const parsed = JSON.parse(localStorage.getItem(k) || "null");
-        const list = Array.isArray(parsed) ? parsed : parsed?.items;
-        if (Array.isArray(list)) {
-          const hit = list.find(x => String(x?.id ?? "") === String(id));
-          if (hit) return hit;
-        }
-      }
-    } catch (_) {}
-    return null;
+    if (!list) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("p_loop_promises_v2") || "null");
+        if (Array.isArray(parsed)) list = parsed;
+        else if (Array.isArray(parsed?.items)) list = parsed.items;
+      } catch (_) {}
+    }
+    if (!Array.isArray(list) || !list.length) return null;
+    if (!id) return list[0];
+    return list.find(x => String(x?.id ?? x?.promiseId ?? "") === String(id)) || null;
   }
 
   window.openReminderFullscreen = function(payload = {}) {
@@ -1049,7 +1043,7 @@ const editBtn = document.getElementById('detailEditBtn');
     const partner = payload?.partner || rec.partner || rec.who || rec.target || "相手未設定";
     const title = payload?.title || rec.title || rec.content || rec.text || "約束の内容未設定";
     const when = payload?.when || rec.reminderAt || rec.reminderDate || "";
-    const imgSrc = payload?.image || rec.image || rec.photo || rec.screenshot || "";
+    const imgSrc = payload?.image || rec.image || rec.photo || rec.screenshot || rec.imageData || rec.img || "";
 
     const partnerEl = document.getElementById("rfPartner");
     const titleEl = document.getElementById("rfTitle");
