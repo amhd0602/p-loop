@@ -32,8 +32,8 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const d = event.notification.data || {};
-  const base = self.registration && self.registration.scope ? self.registration.scope : "./";
-  const url = new URL(base);
+  const scope = (self.registration && self.registration.scope) || self.location.origin + "/p-loop/";
+  const url = new URL(scope);
   url.searchParams.set("fullscreen", "1");
   if (d.id) url.searchParams.set("id", d.id);
   if (d.partner) url.searchParams.set("partner", d.partner);
@@ -47,23 +47,19 @@ self.addEventListener("notificationclick", (event) => {
     });
 
     for (const client of windowClients) {
-      if (client.url.startsWith(base)) {
-        try {
-          if ("navigate" in client) {
-            await client.navigate(url.toString());
-          }
-        } catch (_) {}
+      if (client.url.startsWith(scope)) {
         try {
           client.postMessage({ type: "OPEN_REMINDER_FULLSCREEN", payload: d });
         } catch (_) {}
         if ("focus" in client) {
-          return await client.focus();
+          await client.focus();
+          return;
         }
       }
     }
 
     if (self.clients.openWindow) {
-      return await self.clients.openWindow(url.toString());
+      await self.clients.openWindow(url.toString());
     }
   })());
 });

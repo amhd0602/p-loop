@@ -1016,5 +1016,100 @@ const editBtn = document.getElementById('detailEditBtn');
 })();
 </script>
 
+
+<script>
+/* P-LOOP-OPEN-REMINDER-IMPL */
+(function() {
+  function pickPromise(id) {
+    if (!id) return null;
+    const pools = [window.promises, window.items, window.records, window.data];
+    for (const arr of pools) {
+      if (Array.isArray(arr)) {
+        const hit = arr.find(x => String(x?.id ?? x?.promiseId ?? "") === String(id));
+        if (hit) return hit;
+      }
+    }
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !/loop|promise|p-/i.test(k)) continue;
+        const parsed = JSON.parse(localStorage.getItem(k) || "null");
+        const list = Array.isArray(parsed) ? parsed : parsed?.items;
+        if (Array.isArray(list)) {
+          const hit = list.find(x => String(x?.id ?? "") === String(id));
+          if (hit) return hit;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  window.openReminderFullscreen = function(payload = {}) {
+    const overlay = document.getElementById("reminderFullscreenOverlay");
+    if (!overlay) return;
+    const rec = payload?.id ? (pickPromise(payload.id) || {}) : {};
+    const partner = payload?.partner || rec.partner || rec.who || rec.target || "相手未設定";
+    const title = payload?.title || rec.title || rec.content || rec.text || "約束の内容未設定";
+    const when = payload?.when || rec.reminderAt || rec.reminderDate || "";
+    const imgSrc = payload?.image || rec.image || rec.photo || rec.screenshot || "";
+
+    const partnerEl = document.getElementById("rfPartner");
+    const titleEl = document.getElementById("rfTitle");
+    const metaEl = document.getElementById("rfMeta");
+    if (partnerEl) partnerEl.textContent = "👤 " + partner;
+    if (titleEl) titleEl.textContent = title;
+    if (metaEl) metaEl.textContent = when ? ("⏰ " + when) : "";
+
+    const img = document.getElementById("rfImage");
+    const noImg = document.getElementById("rfNoImage");
+    if (img && noImg) {
+      if (imgSrc) {
+        img.src = imgSrc;
+        img.style.display = "block";
+        noImg.style.display = "none";
+      } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
+        noImg.style.display = "block";
+      }
+    }
+    overlay.style.display = "flex";
+  };
+
+  document.addEventListener("click", (e) => {
+    if (e.target && (e.target.id === "rfOkBtn" || e.target.id === "rfCloseBtn")) {
+      const overlay = document.getElementById("reminderFullscreenOverlay");
+      if (overlay) overlay.style.display = "none";
+      if (location.search.includes("fullscreen=1")) {
+        history.replaceState(null, "", location.pathname);
+      }
+    }
+  });
+
+  function openFromQuery() {
+    const params = new URLSearchParams(location.search);
+    if (params.get("fullscreen") === "1") {
+      window.openReminderFullscreen({
+        id: params.get("id") || "",
+        partner: params.get("partner") || "",
+        title: params.get("title") || "",
+        when: params.get("when") || ""
+      });
+    }
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", (event) => {
+      if (event.data?.type === "OPEN_REMINDER_FULLSCREEN") {
+        window.openReminderFullscreen(event.data.payload || {});
+      }
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", openFromQuery);
+  window.addEventListener("load", openFromQuery);
+})();
+</script>
+
 </body>
 </html>
