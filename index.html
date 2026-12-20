@@ -471,7 +471,7 @@ const growBtn = document.getElementById('detailGrowBtn');
         el.innerHTML = `<div class="card">進捗報告できる約束がありません。</div>`;
         return;
       }
-      const draft = `「${item.title || '〇〇'}の件、ちょっと進んだので報告します。」`;
+      const draft = `${item.title || '〇〇'}の件、ちょっと進んだので報告します。`;
       el.innerHTML = `
         <div class="card">
           <h2 style="margin:0 0 8px;">✉️ 進捗報告ドラフト</h2>
