@@ -369,9 +369,6 @@
             <button class="btn-ghost" style="padding:6px 10px;" onclick="event.stopPropagation();deletePromise('${p.id}')">×</button>
           </div>
           ${p.photo ? `<img class="thumb" src="${p.photo}" alt="添付画像" />` : ''}
-          <div class="row" onclick="event.stopPropagation()">
-<button class="btn-bloom" onclick="growPromise('${p.id}');selectedId='${p.id}';switchTab('report');">✨ 行動した (+1)</button>
-          </div>
         </div>
       `).join('');
     }
