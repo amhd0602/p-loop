@@ -134,7 +134,31 @@
       display: block; width: 100%; height: auto; max-height: none;
       object-fit: contain; border-radius: 10px;
     }
-</style>
+    /* Detail modal 3-button equal layout */
+    #detailActions {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      align-items: stretch !important;
+      width: 100% !important;
+      margin-top: 14px !important;
+    }
+    #detailActions > button {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 46px !important;
+      margin: 0 !important;
+      padding: 0 6px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      font-size: 12px !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+      box-sizing: border-box !important;
+    }
+  </style>
 </head>
 <body>
   <div id="toast" class="toast hidden"></div>
@@ -599,12 +623,10 @@ const editBtn = document.getElementById('detailEditBtn');
       <div id="detailTrigger" class="modal-quote"></div>
       <div id="detailFields" class="detail-list"></div>
       <div id="detailPhotoWrap"></div>
-      <div class="row" style="margin-top:14px;">
-<div id="detailActions" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px;margin-top:12px;">
-        <button type="button" id="detailEditBtn" class="btn-ghost" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:12px 6px;white-space:nowrap;font-size:12px;">✏️ 編集する</button>
-        <button type="button" id="detailGrowBtn" class="btn-bloom" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:12px 6px;white-space:nowrap;font-size:12px;">✨ 行動した (+1)</button>
-        <button type="button" id="detailBloomBtn" class="btn-primary" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:12px 6px;white-space:nowrap;font-size:12px;">🌸 開花した</button>
-      </div>
+      <div id="detailActions">
+        <button type="button" id="detailEditBtn" class="btn-ghost">✏️ 編集する</button>
+        <button type="button" id="detailGrowBtn" class="btn-bloom">✨ 行動した (+1)</button>
+        <button type="button" id="detailBloomBtn" class="btn-primary">🌸 開花した</button>
       </div>
     </div>
   </div>
