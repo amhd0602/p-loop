@@ -465,6 +465,9 @@ const growBtn = document.getElementById('detailGrowBtn');
     }
 
     function renderReport() {
+      const draftEl = document.getElementById('reportDraft');
+      const p = promises.find(x => x.id === selectedId) || promises[0];
+      if (draftEl) draftEl.value = `「${(p && p.title) ? p.title : '〇〇'}の件、ちょっと進んだので報告します。」`;
       const p = promises.find(x => x.id === selectedId) || promises[0];
       const el = document.getElementById('view-report');
       if (!p) {
@@ -475,7 +478,7 @@ const growBtn = document.getElementById('detailGrowBtn');
       el.innerHTML = `
         <div class="card">
           <h2 style="margin:0 0 8px;">✉️ 進捗報告ドラフト</h2>
-          <textarea id="reportDraft">${escapeHtml(draft)}</textarea>
+          <textarea id="reportDraft"></textarea>
           <div class="row">
             <button class="btn-primary" onclick="copyReport(document.getElementById('reportDraft').value)">進捗報告文をコピー</button>
           </div>
