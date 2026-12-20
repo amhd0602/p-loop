@@ -372,6 +372,109 @@
       showToast('約束を更新しました');
     }
 
+    let editingId = null;
+    let editPhotoData = '';
+
+    function syncEditRepeatOptions() {
+      const target = document.getElementById('editRepeatMode');
+      const src = document.getElementById('repeatMode');
+      if (!target) return;
+      if (src && src.options && src.options.length > 0) {
+        target.innerHTML = src.innerHTML;
+      } else if (!target.options.length) {
+        target.innerHTML = '<option value="none">なし</option>';
+      }
+    }
+
+    function openEditModal(id) {
+      const item = promises.find(x => x.id === id);
+      if (!item) return;
+      editingId = id;
+      editPhotoData = item.photo || '';
+
+      syncEditRepeatOptions();
+      document.getElementById('editWho').value = item.who || '';
+      document.getElementById('editTitle').value = item.title || '';
+      document.getElementById('editReceivedDate').value = item.receivedDate || '';
+      document.getElementById('editRemindDate').value = item.remindDate || '';
+      document.getElementById('editRemindTime').value = item.remindTime || '';
+      document.getElementById('editRepeatMode').value = item.repeatMode || 'none';
+
+      const preview = document.getElementById('editPhotoPreview');
+      const fileInput = document.getElementById('editPhotoInput');
+      const clearBtn = document.getElementById('editClearPhotoBtn');
+      if (fileInput) fileInput.value = '';
+      if (editPhotoData) {
+        preview.src = editPhotoData;
+        preview.classList.remove('hidden');
+        clearBtn.classList.remove('hidden');
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+      }
+
+      if (fileInput) {
+        fileInput.onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            editPhotoData = String(reader.result || '');
+            preview.src = editPhotoData;
+            preview.classList.remove('hidden');
+            clearBtn.classList.remove('hidden');
+          };
+          reader.readAsDataURL(file);
+        };
+      }
+      if (clearBtn) {
+        clearBtn.onclick = () => {
+          editPhotoData = '';
+          if (fileInput) fileInput.value = '';
+          preview.src = '';
+          preview.classList.add('hidden');
+          clearBtn.classList.add('hidden');
+        };
+      }
+
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal(event) {
+      if (event && event.target && event.target.id !== 'editModal') return;
+      document.getElementById('editModal').classList.add('hidden');
+      editingId = null;
+    }
+
+    function saveEditModal() {
+      const item = promises.find(x => x.id === editingId);
+      if (!item) return;
+
+      const who = document.getElementById('editWho').value.trim();
+      const title = document.getElementById('editTitle').value.trim();
+      if (!title) {
+        showToast('約束・行動の内容を入力してください');
+        return;
+      }
+
+      item.who = who || item.who;
+      item.title = title;
+      item.receivedDate = document.getElementById('editReceivedDate').value || '';
+      item.remindDate = document.getElementById('editRemindDate').value || '';
+      item.remindTime = document.getElementById('editRemindTime').value || '';
+      item.repeatMode = document.getElementById('editRepeatMode').value || 'none';
+      item.photo = editPhotoData || '';
+
+      savePromises();
+      renderAll();
+      const savedId = editingId;
+      closeEditModal();
+      openDetailModal(savedId);
+      showToast('約束を更新しました');
+    }
+
+
 
     function deletePromise(id) {
       if (!confirm('この約束を削除していいですか？')) return;
@@ -627,6 +730,51 @@ const editBtn = document.getElementById('detailEditBtn');
         <button type="button" id="detailEditBtn" class="btn-ghost">✏️ 編集する</button>
         <button type="button" id="detailGrowBtn" class="btn-bloom">✨ 行動した (+1)</button>
         <button type="button" id="detailBloomBtn" class="btn-primary">🌸 開花した</button>
+      </div>
+    </div>
+  </div>
+  <div id="editModal" class="modal-backdrop hidden" onclick="closeEditModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:18px;">✏️ 約束を編集</h3>
+        <button type="button" class="btn-ghost" style="padding:6px 10px;" onclick="closeEditModal()">×</button>
+      </div>
+      <div class="detail-list" style="display:grid;gap:10px;">
+        <label class="detail-row" style="display:block;">
+          <span class="detail-label">誰との約束？</span>
+          <input id="editWho" type="text" style="width:100%;margin-top:4px;box-sizing:border-box;" />
+        </label>
+        <label class="detail-row" style="display:block;">
+          <span class="detail-label">約束・行動の内容</span>
+          <input id="editTitle" type="text" style="width:100%;margin-top:4px;box-sizing:border-box;" />
+        </label>
+        <label class="detail-row" style="display:block;">
+          <span class="detail-label">約束した日</span>
+          <input id="editReceivedDate" type="date" style="width:100%;margin-top:4px;box-sizing:border-box;" />
+        </label>
+        <div class="detail-row">
+          <span class="detail-label">リマインダー</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+            <input id="editRemindDate" type="date" style="width:100%;box-sizing:border-box;" />
+            <input id="editRemindTime" type="time" style="width:100%;box-sizing:border-box;" />
+          </div>
+        </div>
+        <label class="detail-row" style="display:block;">
+          <span class="detail-label">くり返し</span>
+          <select id="editRepeatMode" style="width:100%;margin-top:4px;box-sizing:border-box;"></select>
+        </label>
+        <div class="detail-row">
+          <span class="detail-label">スクショ・写真</span>
+          <div style="margin-top:6px;">
+            <img id="editPhotoPreview" class="detail-photo hidden" alt="プレビュー" style="margin-bottom:8px;" />
+            <input id="editPhotoInput" type="file" accept="image/*" style="width:100%;box-sizing:border-box;" />
+            <button type="button" id="editClearPhotoBtn" class="btn-ghost" style="margin-top:6px;padding:6px 10px;font-size:12px;">写真を削除</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-ghost" onclick="closeEditModal()">キャンセル</button>
+        <button type="button" class="btn-primary" onclick="saveEditModal()">保存する</button>
       </div>
     </div>
   </div>
