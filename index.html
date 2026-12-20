@@ -185,6 +185,37 @@ input[type="time"]::-webkit-date-and-time-value {
   align-items: center;
 }
 
+
+/* P-LOOP-EDIT-MODAL-FIX */
+.modal, .modal-card, .modal-body, #editModal .card, #editModal > div {
+  width: min(100%, 520px) !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+#editModal input,
+#editModal select,
+#editModal textarea {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+#editModal img,
+.modal img,
+.detail-list img {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
 </style>
 </head>
 <body>
