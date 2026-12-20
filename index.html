@@ -241,6 +241,33 @@ input[type="time"]::-webkit-date-and-time-value {
   white-space: nowrap !important;
 }
 
+
+/* P-LOOP-FILE-DELETE-SPACING-FIX */
+#editModal input[type="file"] {
+  height: auto !important;
+  min-height: 44px !important;
+  padding: 10px 12px !important;
+  margin: 8px 0 12px !important;
+  display: block !important;
+}
+#editModal button[id*="delete" i],
+#editModal button[id*="remove" i],
+#editModal .delete-photo,
+#editModal .remove-photo {
+  margin-top: 10px !important;
+  margin-bottom: 14px !important;
+  position: relative;
+  z-index: 1;
+}
+#editModal .photo-actions,
+#editModal .file-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+
 </style>
 </head>
 <body>
