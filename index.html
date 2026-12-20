@@ -305,14 +305,10 @@
       const p = promises.find(x => x.id === id);
       if (!p) return;
       p.actions += 1;
-      if (p.actions >= 3) {
-        p.stage = 'Bloom';
-        p.bloomedAt = new Date().toISOString();
-        showToast('花が咲きました！');
-      } else {
+      if (p.stage !== 'Bloom') {
         p.stage = 'Sprout';
-        showToast('行動を記録しました');
       }
+      showToast(`行動を記録しました（${p.actions}回目）`);
       savePromises();
       renderAll();
     }
@@ -367,7 +363,7 @@
         <div class="promise-item" onclick="openDetailModal('${p.id}')">
           <div class="promise-top">
             <div>
-              <div class="stage">${p.stage === 'Seed' ? '🌱 種' : '🌿 芽'} ・ ${escapeHtml(p.who)}（行動 ${p.actions}/3）</div>
+              <div class="stage">${p.stage === 'Seed' ? '🌱 種' : '🌿 芽'} ・ ${escapeHtml(p.who)}（行動 ${p.actions}回）</div>
               <div style="font-size:16px;font-weight:700;margin-top:4px;">${escapeHtml(p.title)}</div>
             </div>
             <button class="btn-ghost" style="padding:6px 10px;" onclick="event.stopPropagation();deletePromise('${p.id}')">×</button>
@@ -396,7 +392,7 @@
       currentDetailId = id;
 
       const stageText = item.stage === 'Bloom' ? '🌸 開花' : (item.stage === 'Seed' ? '🌱 種' : '🌿 芽');
-      document.getElementById('detailStage').textContent = `${stageText} ・ 行動 ${item.actions || 0}/3`;
+      document.getElementById('detailStage').textContent = `${stageText} ・ 行動 ${item.actions || 0}回`;
       document.getElementById('detailTitle').textContent = item.title || '（未入力）';
       document.getElementById('detailMeta').textContent = `作成日時: ${formatDateJa(item.createdAt)}`;
 
@@ -497,7 +493,7 @@ const growBtn = document.getElementById('detailGrowBtn');
       const bloomed = promises.filter(p => p.stage === 'Bloom');
       const el = document.getElementById('view-archive');
       if (!bloomed.length) {
-        el.innerHTML = `<div class="card"><h3>まだ花が咲いた約束はありません</h3><p class="muted">行動を3回記録するとここに咲きます。</p></div>`;
+        el.innerHTML = `<div class="card"><h3>まだ花が咲いた約束はありません</h3><p class="muted">花を咲かせた約束がここに表示されます。</p></div>`;
         return;
       }
       el.innerHTML = bloomed.map(p => `
