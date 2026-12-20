@@ -600,10 +600,10 @@ const editBtn = document.getElementById('detailEditBtn');
       <div id="detailFields" class="detail-list"></div>
       <div id="detailPhotoWrap"></div>
       <div class="row" style="margin-top:14px;">
-<div id="detailActions" style="display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;margin-top:12px;">
-        <button type="button" id="detailEditBtn" class="btn-ghost" style="padding:12px 8px;white-space:nowrap;font-size:13px;">編集する</button>
-        <button type="button" id="detailGrowBtn" class="btn-bloom" style="padding:12px 8px;white-space:nowrap;font-size:13px;">✨ 行動した (+1)</button>
-        <button type="button" id="detailBloomBtn" class="btn-primary" style="padding:12px 8px;white-space:nowrap;font-size:13px;">🌸 開花した</button>
+<div id="detailActions" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px;margin-top:12px;">
+        <button type="button" id="detailEditBtn" class="btn-ghost" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:12px 6px;white-space:nowrap;font-size:12px;">✏️ 編集する</button>
+        <button type="button" id="detailGrowBtn" class="btn-bloom" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:12px 6px;white-space:nowrap;font-size:12px;">✨ 行動した (+1)</button>
+        <button type="button" id="detailBloomBtn" class="btn-primary" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:12px 6px;white-space:nowrap;font-size:12px;">🌸 開花した</button>
       </div>
       </div>
     </div>
