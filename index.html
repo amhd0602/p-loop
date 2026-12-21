@@ -1261,7 +1261,36 @@ const editBtn = document.getElementById('detailEditBtn');
     return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   }
 
-  window.updateNotifUI = function() {
+  
+  function syncRegisterNotifHint(supported, perm, standalone) {
+    const hintEl = document.getElementById('registerNotifHint');
+    const hintTextEl = document.getElementById('registerNotifHintText');
+    const hintBtnEl = document.getElementById('registerNotifHintBtn');
+    if (!hintEl || !hintTextEl || !hintBtnEl) return;
+
+    if (perm === 'granted') {
+      hintEl.style.display = 'none';
+      hintBtnEl.style.display = 'none';
+      return;
+    }
+
+    hintEl.style.display = 'flex';
+    if (!standalone) {
+      hintTextEl.textContent = '共有ボタン →「ホーム画面に追加」から開くと通知を受け取れます。';
+      hintBtnEl.style.display = 'none';
+    } else if (!supported) {
+      hintTextEl.textContent = 'この環境では通知に対応していません。';
+      hintBtnEl.style.display = 'none';
+    } else if (perm === 'denied') {
+      hintTextEl.textContent = '通知がオフです（iPhoneの設定アプリから許可できます）。';
+      hintBtnEl.style.display = 'none';
+    } else {
+      hintTextEl.textContent = 'リマインダーを受け取るには通知の許可が必要です。';
+      hintBtnEl.style.display = '';
+    }
+  }
+
+window.updateNotifUI = function() {
     const card = document.getElementById('notifBannerCard');
     const textEl = document.getElementById('notifBannerText');
     const btnEl = document.getElementById('notifEnableBtn');
@@ -1298,6 +1327,7 @@ const editBtn = document.getElementById('detailEditBtn');
       textEl.textContent = '約束の時間にリマインダーを受け取れます。';
       btnEl.style.display = '';
     }
+    syncRegisterNotifHint(supported, perm, standalone);
   };
 
   window.enableNotificationsFromUI = async function() {
