@@ -1103,14 +1103,7 @@ const editBtn = document.getElementById('detailEditBtn');
   function openFromQuery() {
     const params = new URLSearchParams(location.search);
     const id = params.get("id") || "";
-    if (params.get("fullscreen") === "1") {
-      window.openReminderFullscreen({
-        id,
-        partner: params.get("partner") || "",
-        title: params.get("title") || "",
-        when: params.get("when") || ""
-      });
-    } else if (id) {
+    if (id) {
       tryOpenDetailById(id);
     }
   }
