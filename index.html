@@ -1347,12 +1347,14 @@ const editBtn = document.getElementById('detailEditBtn');
 
     const isHome = document.getElementById('nav-home')?.classList.contains('active')
       || !document.getElementById('view-home')?.classList.contains('hidden');
-    if (perm === 'granted' || !isHome) {
+    syncRegisterNotifHint(supported, perm, standalone);
+
+    if (perm === 'granted' || !isHome || !standalone) {
       card.style.display = 'none';
       return;
     }
 
-    card.style.display = '';
+    card.style.display = 'none';
     if (!standalone) {
       textEl.textContent = '共有ボタン →「ホーム画面に追加」から開くと通知を受け取れます。';
       btnEl.style.display = 'none';
