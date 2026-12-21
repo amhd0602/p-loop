@@ -1383,6 +1383,33 @@ const editBtn = document.getElementById('detailEditBtn');
     }
   };
 
+
+  window.runResyncFromModal = async function(btn) {
+    if (typeof window.syncPushSubscriptionAndReminders !== 'function') {
+      if (typeof showToast === 'function') showToast('同期処理が見つかりません');
+      return;
+    }
+    const prevText = btn ? btn.textContent : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '同期中...';
+    }
+    try {
+      await window.syncPushSubscriptionAndReminders();
+      if (typeof showToast === 'function') showToast('再同期しました');
+    } catch (err) {
+      console.error('[push] resync failed:', err);
+      if (typeof showToast === 'function') {
+        showToast(`再同期に失敗しました: ${err?.message || err || 'unknown'}`);
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = prevText || '再同期';
+      }
+    }
+  };
+
   window.openNotifModal = function() {
     const supported = ('Notification' in window) && ('serviceWorker' in navigator);
     const perm = supported ? Notification.permission : 'unsupported';
@@ -1408,7 +1435,7 @@ const editBtn = document.getElementById('detailEditBtn');
         ${!standalone ? '<div class="muted" style="margin-bottom:12px;">Safariの共有ボタンから「ホーム画面に追加」し、追加したアイコンを開き、通知を許可してください。</div>' : ''}
         <div class="row" style="justify-content:flex-end;gap:8px;">
           ${(standalone && perm === 'default') ? '<button type="button" class="btn-primary" onclick="enableNotificationsFromUI();document.getElementById(\'notifInfoModal\').remove();">通知を有効にする</button>' : ''}
-          ${perm === 'granted' ? '<button type="button" class="btn-ghost" onclick="window.syncPushSubscriptionAndReminders && window.syncPushSubscriptionAndReminders().catch(()=>{});showToast && showToast(\'再同期しました\');">再同期</button>' : ''}
+          ${perm === 'granted' ? '<button type="button" class="btn-ghost" onclick="window.runResyncFromModal(this)">再同期</button>' : ''}
           <button type="button" class="btn-ghost" onclick="document.getElementById(\'notifInfoModal\').remove();">閉じる</button>
         </div>
       </div>
