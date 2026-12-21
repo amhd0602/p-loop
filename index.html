@@ -1084,15 +1084,34 @@ const editBtn = document.getElementById('detailEditBtn');
     }
   });
 
+  let detailOpenedFromQuery = false;
+  function tryOpenDetailById(id, attempt = 0) {
+    if (!id || detailOpenedFromQuery) return;
+    if (typeof openDetailModal === "function") {
+      try {
+        openDetailModal(id);
+        detailOpenedFromQuery = true;
+        if (location.search) history.replaceState(null, "", location.pathname);
+        return;
+      } catch (_) {}
+    }
+    if (attempt < 10) {
+      setTimeout(() => tryOpenDetailById(id, attempt + 1), 150);
+    }
+  }
+
   function openFromQuery() {
     const params = new URLSearchParams(location.search);
+    const id = params.get("id") || "";
     if (params.get("fullscreen") === "1") {
       window.openReminderFullscreen({
-        id: params.get("id") || "",
+        id,
         partner: params.get("partner") || "",
         title: params.get("title") || "",
         when: params.get("when") || ""
       });
+    } else if (id) {
+      tryOpenDetailById(id);
     }
   }
 

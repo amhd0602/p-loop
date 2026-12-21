@@ -34,7 +34,6 @@ self.addEventListener("notificationclick", (event) => {
   const d = event.notification.data || {};
   const scope = (self.registration && self.registration.scope) || self.location.origin + "/p-loop/";
   const url = new URL(scope);
-  url.searchParams.set("fullscreen", "1");
   if (d.id) url.searchParams.set("id", d.id);
   if (d.partner) url.searchParams.set("partner", d.partner);
   if (d.title) url.searchParams.set("title", d.title);
