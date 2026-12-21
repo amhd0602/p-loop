@@ -66,3 +66,13 @@ self.addEventListener("notificationclick", (event) => {
     }
   })());
 });
+
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.mode === "navigate" || (req.url && req.url.endsWith("/p-loop/"))) {
+    event.respondWith(
+      fetch(new Request(req.url, { cache: "no-store" })).catch(() => caches.match(req))
+    );
+  }
+});
