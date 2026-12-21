@@ -1166,13 +1166,16 @@ const editBtn = document.getElementById('detailEditBtn');
   }
 
   window.syncPushSubscriptionAndReminders = async function() {
+    window.__ploopSyncStep = "init";
     if (!WORKER_BASE.startsWith("https://")) return;
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
     if (Notification.permission !== "granted") return;
 
+    window.__ploopSyncStep = "sw.ready";
     const reg = await navigator.serviceWorker.ready;
     const expectedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
     const keyMarker = "p_loop_vapid_applied_v2";
+    window.__ploopSyncStep = "getSub";
     let sub = await reg.pushManager.getSubscription();
 
     if (sub) {
@@ -1185,12 +1188,14 @@ const editBtn = document.getElementById('detailEditBtn');
         mismatch = true;
       }
       if (mismatch) {
+        window.__ploopSyncStep = "unsubscribe";
         await sub.unsubscribe();
         sub = null;
       }
     }
 
     if (!sub) {
+      window.__ploopSyncStep = "subscribe";
       sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: expectedKey
@@ -1199,6 +1204,7 @@ const editBtn = document.getElementById('detailEditBtn');
     localStorage.setItem(keyMarker, VAPID_PUBLIC_KEY);
 
     const deviceId = getDeviceId();
+    window.__ploopSyncStep = "post.subscribe";
     const rSub = await fetch(`${WORKER_BASE}/subscribe`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1209,6 +1215,7 @@ const editBtn = document.getElementById('detailEditBtn');
       console.error("[push] subscribe failed:", rSub.status, t);
       throw new Error(`通知登録エラー(${rSub.status})`);
     }
+    window.__ploopSyncStep = "post.sync";
     const rSync = await fetch(`${WORKER_BASE}/reminders/sync`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1403,7 +1410,7 @@ const editBtn = document.getElementById('detailEditBtn');
     } catch (err) {
       console.error('[push] resync failed:', err);
       if (typeof showToast === 'function') {
-        showToast(`再同期に失敗しました: ${err?.message || err || 'unknown'}`);
+        showToast(`再同期に失敗しました [${window.__ploopSyncStep || '?'}]: ${err?.message || err || 'unknown'}`);
       }
     } finally {
       if (btn) {
