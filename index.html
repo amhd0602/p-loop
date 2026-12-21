@@ -797,8 +797,8 @@ const editBtn = document.getElementById('detailEditBtn');
           ${p.photo ? `<img class="thumb" src="${p.photo}" alt="添付画像" />` : ''}
           <div class="row">
             <button class="btn-ghost" onclick="restorePromise('${p.id}')">🌱 育て直す</button>
-            <button class="btn-ghost" onclick="deletePromise('${p.id}')">×</button>
           </div>
+          <button type="button" class="btn-ghost ploop-card-close" aria-label="削除" onclick="event.stopPropagation(); if (confirm('この約束を削除していいですか？')) { deletePromise('${p.id}'); }">×</button>
         </div>
       `).join('');
     }
@@ -1292,6 +1292,25 @@ const editBtn = document.getElementById('detailEditBtn');
   }
   #toast.hidden {
     display: none !important;
+  }
+</style>
+<style id="ploop-archive-close-style">
+  #view-archive .promise-item {
+    position: relative !important;
+    padding-right: 48px !important;
+  }
+  #view-archive .ploop-card-close {
+    position: absolute !important;
+    top: 12px !important;
+    right: 12px !important;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
   }
 </style>
 </body>
