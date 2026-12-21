@@ -1207,8 +1207,7 @@ const editBtn = document.getElementById('detailEditBtn');
     if (!rSub.ok) {
       const t = await rSub.text().catch(() => "");
       console.error("[push] subscribe failed:", rSub.status, t);
-      if (typeof showToast === "function") showToast(`通知登録エラー(${rSub.status})`);
-      return;
+      throw new Error(`通知登録エラー(${rSub.status})`);
     }
     const rSync = await fetch(`${WORKER_BASE}/reminders/sync`, {
       method: "POST",
@@ -1218,8 +1217,7 @@ const editBtn = document.getElementById('detailEditBtn');
     if (!rSync.ok) {
       const t = await rSync.text().catch(() => "");
       console.error("[push] sync failed:", rSync.status, t);
-      if (typeof showToast === "function") showToast(`同期エラー(${rSync.status})`);
-      return;
+      throw new Error(`同期エラー(${rSync.status})`);
     }
   };
 
@@ -1395,7 +1393,12 @@ const editBtn = document.getElementById('detailEditBtn');
       btn.textContent = '同期中...';
     }
     try {
-      await window.syncPushSubscriptionAndReminders();
+      await Promise.race([
+        window.syncPushSubscriptionAndReminders(),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('タイムアウト(15秒)')), 15000)
+        )
+      ]);
       if (typeof showToast === 'function') showToast('再同期しました');
     } catch (err) {
       console.error('[push] resync failed:', err);
