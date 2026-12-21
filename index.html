@@ -307,6 +307,10 @@ input[type="time"]::-webkit-date-and-time-value {
           <input id="remindDate" type="date" />
           <input id="remindTime" type="time" value="08:30" />
         </div>
+        <div id="registerNotifHint" style="display:none;margin-top:6px;font-size:12px;opacity:0.88;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span id="registerNotifHintText"></span>
+          <button id="registerNotifHintBtn" type="button" onclick="enableNotificationsFromUI()" style="display:none;background:none;border:none;padding:0;color:#2dd4bf;font-weight:700;text-decoration:underline;cursor:pointer;">通知を有効にする</button>
+        </div>
         <label for="repeatMode">くり返し</label>
         <select id="repeatMode">
           <option value="none">しない</option>
