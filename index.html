@@ -1346,5 +1346,25 @@ const editBtn = document.getElementById('detailEditBtn');
   });
 })();
 </script>
+
+<script>
+(function() {
+  const KEY = "ploop_visited_v1";
+  function applyInitialTab() {
+    if (typeof switchTab !== "function") return;
+    let visited = false;
+    try {
+      visited = localStorage.getItem(KEY) === "1";
+      if (!visited) localStorage.setItem(KEY, "1");
+    } catch (_) {}
+    switchTab(visited ? "home" : "register");
+  }
+  if (document.readyState === "complete") {
+    applyInitialTab();
+  } else {
+    window.addEventListener("load", applyInitialTab, { once: true });
+  }
+})();
+</script>
 </body>
 </html>
