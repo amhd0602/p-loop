@@ -1305,7 +1305,7 @@ const editBtn = document.getElementById('detailEditBtn');
     hintEl.style.display = 'flex';
     if (statusEl) {
       if (!standalone) {
-        statusEl.textContent = 'ホーム画面に追加してから開くと、通知を許可できます。';
+        statusEl.textContent = '';
       } else if (!supported) {
         statusEl.textContent = 'この環境では通知に対応していません。';
       } else if (perm === 'denied') {
