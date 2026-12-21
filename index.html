@@ -307,19 +307,22 @@ input[type="time"]::-webkit-date-and-time-value {
           <input id="remindDate" type="date" />
           <input id="remindTime" type="time" value="08:30" />
         </div>
-        <div id="registerNotifHint" style="display:none;margin-top:6px;font-size:12px;opacity:0.9;gap:6px;flex-direction:column;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span id="registerNotifHintText">通知の設定は<button type="button" id="registerNotifLink" onclick="handleRegisterNotifLink()" style="background:none;border:none;padding:0;color:#2dd4bf;font-weight:700;text-decoration:underline;cursor:pointer;font:inherit;">こちら</button>をご確認ください。</span>
-            <button id="registerNotifHintBtn" type="button" onclick="handleRegisterNotifLink()" style="display:none;background:none;border:none;padding:0;color:#2dd4bf;font-weight:700;text-decoration:underline;cursor:pointer;font:inherit;">通知を有効にする</button>
+        <div id="registerNotifHint" style="display:none;margin-top:6px;font-size:12px;opacity:0.92;flex-direction:column;gap:6px;">
+          <div>
+            通知の設定は<button type="button" id="registerNotifLink" onclick="handleRegisterNotifLink()" style="background:none;border:none;padding:0;color:#2dd4bf;font-weight:700;text-decoration:underline;cursor:pointer;font:inherit;">こちら</button>をご確認ください。
           </div>
-          <details id="a2hsGuide" style="display:none;margin-top:2px;">
-            <summary style="cursor:pointer;color:#99f6e4;">ホーム画面に追加する手順</summary>
-            <ol style="margin:6px 0 0 18px;padding:0;line-height:1.6;">
-              <li>Safari 下部（または上部）の<strong>共有ボタン（□↑）</strong>をタップ</li>
-              <li>メニューをスクロールして<strong>「ホーム画面に追加」</strong>をタップ</li>
-              <li>右上の<strong>「追加」</strong>をタップ</li>
-              <li>ホーム画面にできた <strong>P-Loop</strong> アイコンから開き、通知を設定</li>
-            </ol>
+          <details id="notifSetupGuide" style="margin-top:2px;">
+            <summary style="cursor:pointer;color:#99f6e4;">ホーム画面への追加と通知の設定方法</summary>
+            <div style="margin-top:6px;line-height:1.6;">
+              <strong>1. ホーム画面に追加</strong>
+              <ol style="margin:4px 0 8px 18px;padding:0;">
+                <li>Safari の共有ボタン（□↑）をタップ</li>
+                <li>「ホーム画面に追加」→「追加」をタップ</li>
+                <li>ホーム画面の P-Loop アイコンから開く</li>
+              </ol>
+              <strong>2. 通知を設定</strong>
+              <p id="notifSetupStatusText" style="margin:4px 0 0;">追加したアプリを開き、リマインダーの「こちら」またはヘッダーの 🔔 から通知を許可してください。</p>
+            </div>
           </details>
         </div>
         <label for="repeatMode">くり返し</label>
@@ -1275,45 +1278,58 @@ const editBtn = document.getElementById('detailEditBtn');
   
   
   window.handleRegisterNotifLink = function() {
-    if (typeof window.openNotifModal === 'function') {
-      window.openNotifModal();
+    const guideEl = document.getElementById('notifSetupGuide');
+    const standalone = typeof isStandalonePwa === 'function'
+      ? isStandalonePwa()
+      : (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true);
+    const supported = ('Notification' in window) && ('serviceWorker' in navigator);
+    const perm = supported ? Notification.permission : 'unsupported';
+
+    if (standalone && supported && perm === 'default' && typeof window.enableNotificationsFromUI === 'function') {
+      window.enableNotificationsFromUI();
       return;
     }
-    if (typeof window.enableNotificationsFromUI === 'function') {
-      window.enableNotificationsFromUI();
+    if (guideEl) {
+      guideEl.style.display = 'block';
+      guideEl.open = true;
+    }
+    if (typeof window.openNotifModal === 'function') {
+      window.openNotifModal();
     }
   };
 
   function syncRegisterNotifHint(supported, perm, standalone) {
     const hintEl = document.getElementById('registerNotifHint');
-    const hintBtnEl = document.getElementById('registerNotifHintBtn');
-    const guideEl = document.getElementById('a2hsGuide');
+    const guideEl = document.getElementById('notifSetupGuide');
+    const statusEl = document.getElementById('notifSetupStatusText');
     if (!hintEl) return;
 
     if (perm === 'granted') {
       hintEl.style.display = 'none';
-      if (hintBtnEl) hintBtnEl.style.display = 'none';
-      if (guideEl) guideEl.style.display = 'none';
+      if (guideEl) {
+        guideEl.open = false;
+        guideEl.style.display = 'none';
+      }
       return;
     }
 
     hintEl.style.display = 'flex';
-    if (!standalone) {
-      if (guideEl) guideEl.style.display = 'block';
-      if (hintBtnEl) hintBtnEl.style.display = 'none';
-    } else if (!supported) {
-      if (guideEl) guideEl.style.display = 'none';
-      if (hintBtnEl) hintBtnEl.style.display = 'none';
-    } else if (perm === 'denied') {
-      if (guideEl) guideEl.style.display = 'none';
-      if (hintBtnEl) hintBtnEl.style.display = 'none';
-    } else {
-      if (guideEl) guideEl.style.display = 'none';
-      if (hintBtnEl) hintBtnEl.style.display = '';
+    if (guideEl) guideEl.style.display = 'block';
+
+    if (statusEl) {
+      if (!standalone) {
+        statusEl.textContent = 'ホーム画面のアイコンから開いたあと、「こちら」またはヘッダーの 🔔 から通知を許可してください。';
+      } else if (!supported) {
+        statusEl.textContent = 'この環境では通知に対応していません。';
+      } else if (perm === 'denied') {
+        statusEl.textContent = '通知がオフになっています。iPhone の「設定」アプリ → 通知から P-Loop を許可してください。';
+      } else {
+        statusEl.textContent = '「こちら」をタップすると通知の許可ダイアログが表示されます。';
+      }
     }
   }
 
-window.updateNotifUI = function() {
+  window.updateNotifUI = function() {
     const card = document.getElementById('notifBannerCard');
     const textEl = document.getElementById('notifBannerText');
     const btnEl = document.getElementById('notifEnableBtn');
