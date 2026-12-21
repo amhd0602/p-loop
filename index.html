@@ -311,19 +311,14 @@ input[type="time"]::-webkit-date-and-time-value {
           <div>
             通知の設定は<button type="button" id="registerNotifLink" onclick="handleRegisterNotifLink()" style="background:none;border:none;padding:0;color:#2dd4bf;font-weight:700;text-decoration:underline;cursor:pointer;font:inherit;">こちら</button>をご確認ください。
           </div>
-          <details id="notifSetupGuide" style="margin-top:2px;">
-            <summary style="cursor:pointer;color:#99f6e4;">ホーム画面への追加と通知の設定方法</summary>
-            <div style="margin-top:6px;line-height:1.6;">
-              <strong>1. ホーム画面に追加</strong>
-              <ol style="margin:4px 0 8px 18px;padding:0;">
-                <li>Safari の共有ボタン（□↑）をタップ</li>
-                <li>「ホーム画面に追加」→「追加」をタップ</li>
-                <li>ホーム画面の P-Loop アイコンから開く</li>
-              </ol>
-              <strong>2. 通知を設定</strong>
-              <p id="notifSetupStatusText" style="margin:4px 0 0;">追加したアプリを開き、リマインダーの「こちら」またはヘッダーの 🔔 から通知を許可してください。</p>
-            </div>
-          </details>
+          <div id="notifSetupGuide" style="display:none;line-height:1.6;">
+            <strong>ホーム画面に追加 → 通知を設定</strong>
+            <ol style="margin:4px 0 6px 18px;padding:0;">
+              <li>Safari の共有ボタン（□↑）→「ホーム画面に追加」→「追加」</li>
+              <li>追加したアイコンから開き、通知を許可</li>
+            </ol>
+            <p id="notifSetupStatusText" style="margin:0;"></p>
+          </div>
         </div>
         <label for="repeatMode">くり返し</label>
         <select id="repeatMode">
@@ -1290,11 +1285,7 @@ const editBtn = document.getElementById('detailEditBtn');
       return;
     }
     if (guideEl) {
-      guideEl.style.display = 'block';
-      guideEl.open = true;
-    }
-    if (typeof window.openNotifModal === 'function') {
-      window.openNotifModal();
+      guideEl.style.display = guideEl.style.display === 'block' ? 'none' : 'block';
     }
   };
 
@@ -1306,25 +1297,20 @@ const editBtn = document.getElementById('detailEditBtn');
 
     if (perm === 'granted') {
       hintEl.style.display = 'none';
-      if (guideEl) {
-        guideEl.open = false;
-        guideEl.style.display = 'none';
-      }
+      if (guideEl) guideEl.style.display = 'none';
       return;
     }
 
     hintEl.style.display = 'flex';
-    if (guideEl) guideEl.style.display = 'block';
-
     if (statusEl) {
       if (!standalone) {
-        statusEl.textContent = 'ホーム画面のアイコンから開いたあと、「こちら」またはヘッダーの 🔔 から通知を許可してください。';
+        statusEl.textContent = 'iPhone の設定アプリから通知を許可する場合は、ホーム画面追加後に開いてください。';
       } else if (!supported) {
         statusEl.textContent = 'この環境では通知に対応していません。';
       } else if (perm === 'denied') {
-        statusEl.textContent = '通知がオフになっています。iPhone の「設定」アプリ → 通知から P-Loop を許可してください。';
+        statusEl.textContent = 'iPhone の「設定」→ 通知から P-Loop をオンにしてください。';
       } else {
-        statusEl.textContent = '「こちら」をタップすると通知の許可ダイアログが表示されます。';
+        statusEl.textContent = '通知の許可ダイアログを確認してください。';
       }
     }
   }
