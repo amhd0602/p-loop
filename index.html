@@ -1172,13 +1172,32 @@ const editBtn = document.getElementById('detailEditBtn');
     if (Notification.permission !== "granted") return;
 
     const reg = await navigator.serviceWorker.ready;
+    const expectedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+    const keyMarker = "p_loop_vapid_applied_v2";
     let sub = await reg.pushManager.getSubscription();
+
+    if (sub) {
+      let mismatch = false;
+      const appKey = sub.options && sub.options.applicationServerKey;
+      if (appKey) {
+        const cur = new Uint8Array(appKey);
+        mismatch = cur.length !== expectedKey.length || cur.some((b, i) => b !== expectedKey[i]);
+      } else if (localStorage.getItem(keyMarker) !== VAPID_PUBLIC_KEY) {
+        mismatch = true;
+      }
+      if (mismatch) {
+        await sub.unsubscribe();
+        sub = null;
+      }
+    }
+
     if (!sub) {
       sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        applicationServerKey: expectedKey
       });
     }
+    localStorage.setItem(keyMarker, VAPID_PUBLIC_KEY);
 
     const deviceId = getDeviceId();
     await fetch(`${WORKER_BASE}/subscribe`, {
