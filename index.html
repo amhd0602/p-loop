@@ -323,17 +323,14 @@ input[type="time"]::-webkit-date-and-time-value {
         <button class="btn-primary" onclick="addPromise()">📝 登録</button>
       </div>
     </section>
-
-    <section id="view-alarm" class="hidden"></section>
-    <section id="view-report" class="hidden"></section>
+<section id="view-report" class="hidden"></section>
     <section id="view-archive" class="hidden"></section>
   </div>
 
   <nav class="nav">
     <button id="nav-home" class="active" onclick="switchTab('home')">ホーム</button>
     <button id="nav-register" onclick="switchTab('register')">登録</button>
-    <button id="nav-alarm" onclick="switchTab('alarm')">待機</button>
-    <button id="nav-report" onclick="switchTab('report')">進捗報告</button>
+<button id="nav-report" onclick="switchTab('report')">進捗報告</button>
   </nav>
 
   <script>
@@ -742,8 +739,9 @@ const editBtn = document.getElementById('detailEditBtn');
     }
 
     function renderAlarm() {
-      const p = promises.find(x => x.id === selectedId) || promises[0];
       const el = document.getElementById('view-alarm');
+      if (!el) return;
+      const p = promises.find(x => x.id === selectedId) || promises[0];
       const repeatMap = {"none":"しない","daily":"毎日","weekdays":"平日","weekends":"週末","weekly":"毎週"};
 
       const scheduled = promises
@@ -851,6 +849,7 @@ const editBtn = document.getElementById('detailEditBtn');
     }
 
     function switchTab(tab) {
+      if (arguments[0] === 'alarm') arguments[0] = 'home';
       const banner = document.getElementById('bloomBanner');
       if (banner) banner.classList.toggle('hidden', tab !== 'home');
       const growingHeader = document.getElementById('growingHeader');
@@ -949,111 +948,15 @@ const editBtn = document.getElementById('detailEditBtn');
 <div id="ploopNotifyPanel" style="margin:12px 16px 20px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,40,38,0.72);color:#e9f5f2;">
   <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🔔 通知・テスト設定</div>
   <div id="ploopNotifyStatus" style="font-size:12px;opacity:0.85;margin-bottom:10px;">状態を確認中...</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-    <button id="ploopEnableNotifyBtn" type="button" style="min-height:44px;padding:10px 12px;border-radius:10px;border:none;background:#2dd4bf;color:#06201d;font-weight:700;cursor:pointer;">通知を有効にする</button>
-    <button id="ploopTestNotifyBtn" type="button" style="min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#fff;font-weight:700;cursor:pointer;">テスト通知</button>
+  <div id="notifBannerCard" class="card" style="display:none;margin-bottom:12px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div>
+        <div style="font-weight:700;">🔔 通知設定</div>
+        <div id="notifBannerText" class="muted" style="margin-top:2px;"></div>
+      </div>
+      <button id="notifEnableBtn" type="button" class="btn-primary" onclick="enableNotificationsFromUI()">通知を有効にする</button>
+    </div>
   </div>
-</div>
-
-
-<script>
-/* P-LOOP-NOTIFY-FALLBACK-HELPERS */
-(function() {
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch((err) => {
-        console.warn("SW register failed:", err);
-      });
-    });
-  }
-
-  if (typeof window.requestReminderNotificationPermission !== "function") {
-    window.requestReminderNotificationPermission = async function() {
-      if (!("Notification" in window)) return "unsupported";
-      if (Notification.permission === "granted") return "granted";
-      return await Notification.requestPermission();
-    };
-  }
-
-  if (typeof window.testLocalReminderNotification !== "function") {
-    window.testLocalReminderNotification = async function(payload = {}) {
-      const perm = await window.requestReminderNotificationPermission();
-      const partner = payload.partner || "相手未設定";
-      const title = payload.title || "約束の内容";
-      const when = payload.when || "";
-      if (perm === "granted") {
-        if ("serviceWorker" in navigator) {
-          const reg = await navigator.serviceWorker.ready;
-          await reg.showNotification(`⏰ ${partner}との約束`, {
-            body: when ? `${title}（${when}）` : title,
-            tag: "ploop-test",
-            renotify: true,
-            data: { id: payload.id || "", partner, title, when }
-          });
-        } else {
-          new Notification(`⏰ ${partner}との約束`, {
-            body: when ? `${title}（${when}）` : title
-          });
-        }
-      }
-      
-    };
-  }
-})();
-</script>
-
-<script>
-/* P-LOOP-NOTIFY-CONTROLS */
-(function() {
-  function refreshNotifyStatus(extra) {
-    const el = document.getElementById("ploopNotifyStatus");
-    if (!el) return;
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-    const perm = ("Notification" in window) ? Notification.permission : "unsupported";
-    const base = `PWA表示: ${isStandalone ? "OK(ホーム画面)" : "Safariタブ"} / 権限: ${perm}`;
-    el.textContent = extra ? `${base} — ${extra}` : base;
-  }
-
-  function mountPanel() {
-    const panel = document.getElementById("ploopNotifyPanel");
-    if (!panel) return;
-    const candidates = Array.from(document.querySelectorAll("section, div, main"));
-    const ringTab = candidates.find(el => el.id && /ring|alarm|notify|鸣動|待機/i.test(el.id) && el.offsetHeight > 0);
-    if (ringTab && !ringTab.contains(panel)) {
-      ringTab.appendChild(panel);
-    }
-    refreshNotifyStatus();
-  }
-
-  document.addEventListener("click", async (e) => {
-    if (e.target && e.target.id === "ploopEnableNotifyBtn") {
-      try {
-        const res = await window.requestReminderNotificationPermission();
-        refreshNotifyStatus(`結果: ${res}`);
-      } catch (err) {
-        refreshNotifyStatus(`エラー: ${err?.message || err}`);
-      }
-    }
-    if (e.target && e.target.id === "ploopTestNotifyBtn") {
-      try {
-        await window.testLocalReminderNotification({
-          partner: "テスト相手",
-          title: "テストの約束内容",
-          when: "今すぐ確認"
-        });
-        refreshNotifyStatus("テスト送信済み");
-      } catch (err) {
-        refreshNotifyStatus(`テスト失敗: ${err?.message || err}`);
-      }
-    }
-  });
-
-  window.addEventListener("load", () => setTimeout(mountPanel, 300));
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refreshNotifyStatus();
-  });
-})();
-</script>
 
 
 <script>
@@ -1348,5 +1251,99 @@ const editBtn = document.getElementById('detailEditBtn');
     line-height: 1 !important;
   }
 </style>
+
+<script>
+(function() {
+  function isStandalonePwa() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  window.updateNotifUI = function() {
+    const card = document.getElementById('notifBannerCard');
+    const textEl = document.getElementById('notifBannerText');
+    const btnEl = document.getElementById('notifEnableBtn');
+    const headerBtn = document.getElementById('notifHeaderBtn');
+    const supported = ('Notification' in window) && ('serviceWorker' in navigator);
+    const perm = supported ? Notification.permission : 'unsupported';
+    const standalone = isStandalonePwa();
+
+    if (headerBtn) {
+      headerBtn.textContent = perm === 'granted' ? '🔔 ON' : '🔔';
+      headerBtn.title = perm === 'granted' ? '通知: 有効' : '通知設定を開く';
+    }
+
+    if (!card || !textEl || !btnEl) return;
+
+    if (perm === 'granted') {
+      card.style.display = 'none';
+      return;
+    }
+
+    card.style.display = '';
+    if (!standalone) {
+      textEl.textContent = '共有ボタン →「ホーム画面に追加」から開くと通知を受け取れます。';
+      btnEl.style.display = 'none';
+    } else if (!supported) {
+      textEl.textContent = 'この環境では通知に対応していません。';
+      btnEl.style.display = 'none';
+    } else if (perm === 'denied') {
+      textEl.textContent = '通知がオフになっています。iPhoneの設定アプリから許可してください。';
+      btnEl.style.display = 'none';
+    } else {
+      textEl.textContent = '約束の時間にリマインダーを受け取れます。';
+      btnEl.style.display = '';
+    }
+  };
+
+  window.enableNotificationsFromUI = async function() {
+    if (!('Notification' in window)) return;
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted' && typeof window.syncPushSubscriptionAndReminders === 'function') {
+      await window.syncPushSubscriptionAndReminders().catch(() => {});
+    }
+    window.updateNotifUI();
+    if (typeof showToast === 'function') {
+      showToast(perm === 'granted' ? '通知を有効にしました' : '通知は有効になりませんでした');
+    }
+  };
+
+  window.openNotifModal = function() {
+    const supported = ('Notification' in window) && ('serviceWorker' in navigator);
+    const perm = supported ? Notification.permission : 'unsupported';
+    const standalone = isStandalonePwa();
+    const statusLabel =
+      perm === 'granted' ? '有効（ON）' :
+      perm === 'denied' ? 'ブロック中（iPhoneの設定から変更）' :
+      !standalone ? '未インストール（ホーム画面に追加が必要）' : '未設定';
+
+    let modal = document.getElementById('notifInfoModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'notifInfoModal';
+      modal.className = 'modal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999;';
+      document.body.appendChild(modal);
+    }
+
+    modal.innerHTML = `
+      <div class="card" style="max-width:420px;width:100%;">
+        <h3 style="margin:0 0 8px;">🔔 通知設定</h3>
+        <div class="muted" style="margin-bottom:10px;">現在の状態：${statusLabel}</div>
+        ${!standalone ? '<div class="muted" style="margin-bottom:12px;">Safariの共有ボタンから「ホーム画面に追加」し、追加したアイコンから開いて通知を許可してください。</div>' : ''}
+        <div class="row" style="justify-content:flex-end;gap:8px;">
+          ${(standalone && perm === 'default') ? '<button type="button" class="btn-primary" onclick="enableNotificationsFromUI();document.getElementById(\'notifInfoModal\').remove();">通知を有効にする</button>' : ''}
+          ${perm === 'granted' ? '<button type="button" class="btn-ghost" onclick="window.syncPushSubscriptionAndReminders && window.syncPushSubscriptionAndReminders().catch(()=>{});showToast && showToast(\'再同期しました\');">再同期</button>' : ''}
+          <button type="button" class="btn-ghost" onclick="document.getElementById(\'notifInfoModal\').remove();">閉じる</button>
+        </div>
+      </div>
+    `;
+  };
+
+  window.addEventListener('load', () => {
+    window.updateNotifUI();
+    setTimeout(() => window.updateNotifUI(), 900);
+  });
+})();
+</script>
 </body>
 </html>
