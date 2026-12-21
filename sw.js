@@ -48,6 +48,11 @@ self.addEventListener("notificationclick", (event) => {
 
     for (const client of windowClients) {
       if (client.url.startsWith(scope)) {
+        if ("navigate" in client) {
+          try {
+            await client.navigate(url.toString());
+          } catch (_) {}
+        }
         try {
           client.postMessage({ type: "OPEN_REMINDER_FULLSCREEN", payload: d });
         } catch (_) {}

@@ -1106,6 +1106,10 @@ const editBtn = document.getElementById('detailEditBtn');
 
   window.addEventListener("DOMContentLoaded", openFromQuery);
   window.addEventListener("load", openFromQuery);
+  window.addEventListener("pageshow", openFromQuery);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") openFromQuery();
+  });
 })();
 </script>
 
