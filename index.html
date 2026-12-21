@@ -1391,7 +1391,7 @@ const editBtn = document.getElementById('detailEditBtn');
       <div class="card" style="max-width:420px;width:100%;">
         <h3 style="margin:0 0 8px;">🔔 通知設定</h3>
         <div class="muted" style="margin-bottom:10px;">現在の状態：${statusLabel}</div>
-        ${!standalone ? '<div class="muted" style="margin-bottom:12px;">Safariの共有ボタンから「ホーム画面に追加」し、追加したアイコンから開いて通知を許可してください。</div>' : ''}
+        ${!standalone ? '<div class="muted" style="margin-bottom:12px;">Safariの共有ボタンから「ホーム画面に追加」し、追加したアイコンを開き、通知を許可してください。</div>' : ''}
         <div class="row" style="justify-content:flex-end;gap:8px;">
           ${(standalone && perm === 'default') ? '<button type="button" class="btn-primary" onclick="enableNotificationsFromUI();document.getElementById(\'notifInfoModal\').remove();">通知を有効にする</button>' : ''}
           ${perm === 'granted' ? '<button type="button" class="btn-ghost" onclick="window.syncPushSubscriptionAndReminders && window.syncPushSubscriptionAndReminders().catch(()=>{});showToast && showToast(\'再同期しました\');">再同期</button>' : ''}
