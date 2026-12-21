@@ -1171,8 +1171,18 @@ const editBtn = document.getElementById('detailEditBtn');
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
     if (Notification.permission !== "granted") return;
 
+    window.__ploopSyncStep = "sw.register";
+    let reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) {
+      reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    }
     window.__ploopSyncStep = "sw.ready";
-    const reg = await navigator.serviceWorker.ready;
+    reg = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("readyタイムアウト(8秒)")), 8000)
+      )
+    ]);
     const expectedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
     const keyMarker = "p_loop_vapid_applied_v2";
     window.__ploopSyncStep = "getSub";
