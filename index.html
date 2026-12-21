@@ -1420,7 +1420,16 @@ const editBtn = document.getElementById('detailEditBtn');
     } catch (err) {
       console.error('[push] resync failed:', err);
       if (typeof showToast === 'function') {
-        showToast(`再同期に失敗しました [${window.__ploopSyncStep || '?'}]: ${err?.message || err || 'unknown'}`);
+        (async () => {
+        let swInfo = '';
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          const r0 = regs[0];
+          const st = r0 ? (r0.active?.state || r0.installing?.state || r0.waiting?.state || 'none') : 'no-reg';
+          swInfo = ` (regs=${regs.length},st=${st},ctrl=${navigator.serviceWorker.controller ? 1 : 0})`;
+        } catch (_) {}
+        showToast(`再同期に失敗しました [${window.__ploopSyncStep || '?'}]: ${err?.message || err || 'unknown'}${swInfo}`);
+      })();
       }
     } finally {
       if (btn) {
