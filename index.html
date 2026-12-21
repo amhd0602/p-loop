@@ -862,6 +862,7 @@ const editBtn = document.getElementById('detailEditBtn');
         document.getElementById(`nav-${t}`)?.classList.toggle('active', t === tab);
       });
       renderAll();
+      if (typeof window.updateNotifUI === 'function') window.updateNotifUI();
     }
 
     renderAll();
@@ -946,10 +947,7 @@ const editBtn = document.getElementById('detailEditBtn');
   </div>
 </div>
 
-<div id="ploopNotifyPanel" style="margin:12px 16px 20px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,40,38,0.72);color:#e9f5f2;">
-  <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🔔 通知・テスト設定</div>
-  <div id="ploopNotifyStatus" style="font-size:12px;opacity:0.85;margin-bottom:10px;">状態を確認中...</div>
-  <div id="notifBannerCard" class="card" style="display:none;margin-bottom:12px;">
+<div id="notifBannerCard" class="card" style="display:none;margin-bottom:12px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
       <div>
         <div style="font-weight:700;">🔔 通知設定</div>
@@ -1275,7 +1273,9 @@ const editBtn = document.getElementById('detailEditBtn');
 
     if (!card || !textEl || !btnEl) return;
 
-    if (perm === 'granted') {
+    const isHome = document.getElementById('nav-home')?.classList.contains('active')
+      || !document.getElementById('view-home')?.classList.contains('hidden');
+    if (perm === 'granted' || !isHome) {
       card.style.display = 'none';
       return;
     }
