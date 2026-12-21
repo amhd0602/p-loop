@@ -315,7 +315,7 @@ input[type="time"]::-webkit-date-and-time-value {
             <strong>ホーム画面に追加 → 通知を設定</strong>
             <ol style="margin:4px 0 6px 18px;padding:0;">
               <li>Safari の共有ボタン（□↑）→「ホーム画面に追加」→「追加」</li>
-              <li>追加したアイコンを開き、通知を許可</li>
+              <li>追加したアイコンを開き、通知を許可してください</li>
             </ol>
             <p id="notifSetupStatusText" style="margin:0;"></p>
           </div>
@@ -1308,7 +1308,7 @@ const editBtn = document.getElementById('detailEditBtn');
       } else if (!supported) {
         statusEl.textContent = 'この環境では通知に対応していません。';
       } else if (perm === 'denied') {
-        statusEl.textContent = 'iPhone の「設定」→ 通知 → P-Loop → 「通知を許可」トグルをオン';
+        statusEl.textContent = 'iPhone の「設定」→ 通知 → P-Loop → 「通知を許可」トグルをオンにしてください。';
       } else {
         statusEl.textContent = '通知の許可ダイアログを確認してください。';
       }
