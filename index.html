@@ -795,7 +795,7 @@ const editBtn = document.getElementById('detailEditBtn');
         <div class="promise-item">
           <div class="stage">🌸 開花 ・ ${escapeHtml(p.who)}</div>
           <div style="font-size:16px;font-weight:700;margin-top:4px;">${escapeHtml(p.title)}</div>
-          <div class="muted" style="margin-top:4px;">完了日: ${(p.bloomedAt || '').slice(0, 10)} / 行動回数: ${p.actions}</div>
+          <div class="muted" style="margin-top:4px;">達成日: ${(p.bloomedAt || '').slice(0, 10)} / 行動回数: ${p.actions}</div>
           ${p.photo ? `<img class="thumb" src="${p.photo}" alt="添付画像" />` : ''}
           <div class="row">
             <button class="btn-ghost" onclick="restorePromise('${p.id}')">🌱 育て直す</button>
