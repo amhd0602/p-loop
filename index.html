@@ -894,22 +894,6 @@ const editBtn = document.getElementById('detailEditBtn');
       </div>
     </div>
   </div>
-<div id="reminderFullscreenOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(5,12,14,0.96);color:#f3f7f6;padding:max(20px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));flex-direction:column;gap:14px;overflow:auto;">
-  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
-    <div>
-      <div id="rfPartner" style="font-size:14px;opacity:0.8;"></div>
-      <div id="rfTitle" style="font-size:22px;font-weight:700;line-height:1.35;margin-top:2px;"></div>
-      <div id="rfMeta" style="font-size:12px;opacity:0.7;margin-top:4px;"></div>
-    </div>
-  </div>
-  <div id="rfImageWrap" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;">
-    <img id="rfImage" alt="スクショ" style="display:none;max-width:100%;max-height:62dvh;object-fit:contain;border-radius:14px;" />
-    <div id="rfNoImage" style="display:none;padding:24px;border-radius:14px;border:1px dashed rgba(255,255,255,0.25);opacity:0.8;">スクショは未登録です</div>
-  </div>
-  <div style="padding-top:4px;">
-    <button id="rfOkBtn" type="button" style="width:100%;min-height:50px;padding:12px 16px;border-radius:14px;border:none;background:#2dd4bf;color:#06201d;font-size:16px;font-weight:700;cursor:pointer;">OK</button>
-  </div>
-</div>
 
 <div id="ploopNotifyPanel" style="margin:12px 16px 20px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,40,38,0.72);color:#e9f5f2;">
   <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🔔 通知・テスト設定</div>
@@ -1041,49 +1025,6 @@ const editBtn = document.getElementById('detailEditBtn');
     if (!id) return list[0];
     return list.find(x => String(x?.id ?? x?.promiseId ?? "") === String(id)) || null;
   }
-
-  window.openReminderFullscreen = function(payload = {}) {
-    const overlay = document.getElementById("reminderFullscreenOverlay");
-    if (!overlay) return;
-    const rec = payload?.id ? (pickPromise(payload.id) || {}) : {};
-    const partner = payload?.partner || rec.partner || rec.who || rec.target || "相手未設定";
-    const title = payload?.title || rec.title || rec.content || rec.text || "約束の内容未設定";
-    const when = payload?.when || rec.reminderAt || rec.reminderDate || "";
-    const imgSrc = payload?.image || rec.image || rec.photo || rec.screenshot || rec.imageData || rec.img || "";
-
-    const partnerEl = document.getElementById("rfPartner");
-    const titleEl = document.getElementById("rfTitle");
-    const metaEl = document.getElementById("rfMeta");
-    if (partnerEl) partnerEl.textContent = "👤 " + partner;
-    if (titleEl) titleEl.textContent = title;
-    if (metaEl) metaEl.textContent = when ? ("⏰ " + when) : "";
-
-    const img = document.getElementById("rfImage");
-    const noImg = document.getElementById("rfNoImage");
-    if (img && noImg) {
-      if (imgSrc) {
-        img.src = imgSrc;
-        img.style.display = "block";
-        noImg.style.display = "none";
-      } else {
-        img.removeAttribute("src");
-        img.style.display = "none";
-        noImg.style.display = "block";
-      }
-    }
-    overlay.style.display = "flex";
-  };
-
-  document.addEventListener("click", (e) => {
-    if (e.target && (e.target.id === "rfOkBtn" || e.target.id === "rfCloseBtn")) {
-      const overlay = document.getElementById("reminderFullscreenOverlay");
-      if (overlay) overlay.style.display = "none";
-      if (location.search.includes("fullscreen=1")) {
-        history.replaceState(null, "", location.pathname);
-      }
-    }
-  });
-
   let detailOpenedFromQuery = false;
   function tryOpenDetailById(id, attempt = 0) {
     if (!id || detailOpenedFromQuery) return;
