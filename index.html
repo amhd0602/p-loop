@@ -307,9 +307,20 @@ input[type="time"]::-webkit-date-and-time-value {
           <input id="remindDate" type="date" />
           <input id="remindTime" type="time" value="08:30" />
         </div>
-        <div id="registerNotifHint" style="display:none;margin-top:6px;font-size:12px;opacity:0.88;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <span id="registerNotifHintText"></span>
-          <button id="registerNotifHintBtn" type="button" onclick="enableNotificationsFromUI()" style="display:none;background:none;border:none;padding:0;color:#2dd4bf;font-weight:700;text-decoration:underline;cursor:pointer;">通知を有効にする</button>
+        <div id="registerNotifHint" style="display:none;margin-top:6px;font-size:12px;opacity:0.9;gap:6px;flex-direction:column;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span id="registerNotifHintText">通知の設定は<button type="button" id="registerNotifLink" onclick="handleRegisterNotifLink()" style="background:none;border:none;padding:0;color:#2dd4bf;font-weight:700;text-decoration:underline;cursor:pointer;font:inherit;">こちら</button>をご確認ください。</span>
+            <button id="registerNotifHintBtn" type="button" onclick="handleRegisterNotifLink()" style="display:none;background:none;border:none;padding:0;color:#2dd4bf;font-weight:700;text-decoration:underline;cursor:pointer;font:inherit;">通知を有効にする</button>
+          </div>
+          <details id="a2hsGuide" style="display:none;margin-top:2px;">
+            <summary style="cursor:pointer;color:#99f6e4;">ホーム画面に追加する手順</summary>
+            <ol style="margin:6px 0 0 18px;padding:0;line-height:1.6;">
+              <li>Safari 下部（または上部）の<strong>共有ボタン（□↑）</strong>をタップ</li>
+              <li>メニューをスクロールして<strong>「ホーム画面に追加」</strong>をタップ</li>
+              <li>右上の<strong>「追加」</strong>をタップ</li>
+              <li>ホーム画面にできた <strong>P-Loop</strong> アイコンから開き、通知を設定</li>
+            </ol>
+          </details>
         </div>
         <label for="repeatMode">くり返し</label>
         <select id="repeatMode">
@@ -1262,31 +1273,43 @@ const editBtn = document.getElementById('detailEditBtn');
   }
 
   
+  
+  window.handleRegisterNotifLink = function() {
+    if (typeof window.openNotifModal === 'function') {
+      window.openNotifModal();
+      return;
+    }
+    if (typeof window.enableNotificationsFromUI === 'function') {
+      window.enableNotificationsFromUI();
+    }
+  };
+
   function syncRegisterNotifHint(supported, perm, standalone) {
     const hintEl = document.getElementById('registerNotifHint');
-    const hintTextEl = document.getElementById('registerNotifHintText');
     const hintBtnEl = document.getElementById('registerNotifHintBtn');
-    if (!hintEl || !hintTextEl || !hintBtnEl) return;
+    const guideEl = document.getElementById('a2hsGuide');
+    if (!hintEl) return;
 
     if (perm === 'granted') {
       hintEl.style.display = 'none';
-      hintBtnEl.style.display = 'none';
+      if (hintBtnEl) hintBtnEl.style.display = 'none';
+      if (guideEl) guideEl.style.display = 'none';
       return;
     }
 
     hintEl.style.display = 'flex';
     if (!standalone) {
-      hintTextEl.textContent = '共有ボタン →「ホーム画面に追加」から開くと通知を受け取れます。';
-      hintBtnEl.style.display = 'none';
+      if (guideEl) guideEl.style.display = 'block';
+      if (hintBtnEl) hintBtnEl.style.display = 'none';
     } else if (!supported) {
-      hintTextEl.textContent = 'この環境では通知に対応していません。';
-      hintBtnEl.style.display = 'none';
+      if (guideEl) guideEl.style.display = 'none';
+      if (hintBtnEl) hintBtnEl.style.display = 'none';
     } else if (perm === 'denied') {
-      hintTextEl.textContent = '通知がオフです（iPhoneの設定アプリから許可できます）。';
-      hintBtnEl.style.display = 'none';
+      if (guideEl) guideEl.style.display = 'none';
+      if (hintBtnEl) hintBtnEl.style.display = 'none';
     } else {
-      hintTextEl.textContent = 'リマインダーを受け取るには通知の許可が必要です。';
-      hintBtnEl.style.display = '';
+      if (guideEl) guideEl.style.display = 'none';
+      if (hintBtnEl) hintBtnEl.style.display = '';
     }
   }
 
