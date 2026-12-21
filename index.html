@@ -1198,16 +1198,28 @@ const editBtn = document.getElementById('detailEditBtn');
     localStorage.setItem(keyMarker, VAPID_PUBLIC_KEY);
 
     const deviceId = getDeviceId();
-    await fetch(`${WORKER_BASE}/subscribe`, {
+    const rSub = await fetch(`${WORKER_BASE}/subscribe`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ deviceId, subscription: sub })
     });
-    await fetch(`${WORKER_BASE}/reminders/sync`, {
+    if (!rSub.ok) {
+      const t = await rSub.text().catch(() => "");
+      console.error("[push] subscribe failed:", rSub.status, t);
+      if (typeof showToast === "function") showToast(`通知登録エラー(${rSub.status})`);
+      return;
+    }
+    const rSync = await fetch(`${WORKER_BASE}/reminders/sync`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ deviceId, reminders: extractReminders() })
     });
+    if (!rSync.ok) {
+      const t = await rSync.text().catch(() => "");
+      console.error("[push] sync failed:", rSync.status, t);
+      if (typeof showToast === "function") showToast(`同期エラー(${rSync.status})`);
+      return;
+    }
   };
 
   window.addEventListener("load", () => {
