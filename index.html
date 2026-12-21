@@ -1118,7 +1118,10 @@ const editBtn = document.getElementById('detailEditBtn');
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("message", (event) => {
       if (event.data?.type === "OPEN_REMINDER_FULLSCREEN") {
-        window.openReminderFullscreen(event.data.payload || {});
+        const id = event.data.payload?.id || "";
+        if (id && typeof tryOpenDetailById === "function") {
+          tryOpenDetailById(id);
+        }
       }
     });
   }

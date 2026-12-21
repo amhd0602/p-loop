@@ -52,9 +52,6 @@ self.addEventListener("notificationclick", (event) => {
             await client.navigate(url.toString());
           } catch (_) {}
         }
-        try {
-          client.postMessage({ type: "OPEN_REMINDER_FULLSCREEN", payload: d });
-        } catch (_) {}
         if ("focus" in client) {
           await client.focus();
           return;
