@@ -332,7 +332,7 @@ input[type="time"]::-webkit-date-and-time-value {
   <nav class="nav">
     <button id="nav-home" class="active" onclick="switchTab('home')">ホーム</button>
     <button id="nav-register" onclick="switchTab('register')">登録</button>
-    <button id="nav-alarm" onclick="switchTab('alarm')">鳴動</button>
+    <button id="nav-alarm" onclick="switchTab('alarm')">待機</button>
     <button id="nav-report" onclick="switchTab('report')">進捗報告</button>
   </nav>
 
@@ -745,7 +745,7 @@ const editBtn = document.getElementById('detailEditBtn');
       const p = promises.find(x => x.id === selectedId) || promises[0];
       const el = document.getElementById('view-alarm');
       if (!p) {
-        el.innerHTML = `<div class="card alarm-box">鳴動対象の約束がありません。</div>`;
+        el.innerHTML = `<div class="card alarm-box">待機対象の約束がありません。</div>`;
         return;
       }
       el.innerHTML = `
@@ -985,7 +985,7 @@ const editBtn = document.getElementById('detailEditBtn');
     const panel = document.getElementById("ploopNotifyPanel");
     if (!panel) return;
     const candidates = Array.from(document.querySelectorAll("section, div, main"));
-    const ringTab = candidates.find(el => el.id && /ring|alarm|notify|鸣動|鳴動/i.test(el.id) && el.offsetHeight > 0);
+    const ringTab = candidates.find(el => el.id && /ring|alarm|notify|鸣動|待機/i.test(el.id) && el.offsetHeight > 0);
     if (ringTab && !ringTab.contains(panel)) {
       ringTab.appendChild(panel);
     }
