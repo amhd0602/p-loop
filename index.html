@@ -1078,13 +1078,28 @@ const editBtn = document.getElementById('detailEditBtn');
     if (e.target && (e.target.id === "rfOkBtn" || e.target.id === "rfCloseBtn")) {
       const overlay = document.getElementById("reminderFullscreenOverlay");
       if (overlay) overlay.style.display = "none";
-      if (location.search.includes("fullscreen=1")) {
+      if (location.search) {
         history.replaceState(null, "", location.pathname);
       }
     }
   });
 
   let detailOpenedFromQuery = false;
+  let fullscreenOpenedFromQuery = false;
+
+  function tryOpenFullscreenByPayload(payload, attempt = 0) {
+    if (fullscreenOpenedFromQuery) return;
+    if (typeof window.openReminderFullscreen === "function") {
+      try {
+        window.openReminderFullscreen(payload);
+        fullscreenOpenedFromQuery = true;
+        return;
+      } catch (_) {}
+    }
+    if (attempt < 10) {
+      setTimeout(() => tryOpenFullscreenByPayload(payload, attempt + 1), 150);
+    }
+  }
   function tryOpenDetailById(id, attempt = 0) {
     if (!id || detailOpenedFromQuery) return;
     if (typeof openDetailModal === "function") {
@@ -1103,6 +1118,16 @@ const editBtn = document.getElementById('detailEditBtn');
   function openFromQuery() {
     const params = new URLSearchParams(location.search);
     const id = params.get("id") || "";
+    const isFullscreen = params.get("fullscreen") === "1";
+    if (isFullscreen) {
+      tryOpenFullscreenByPayload({
+        id,
+        partner: params.get("partner") || "",
+        title: params.get("title") || "",
+        when: params.get("when") || ""
+      });
+      return;
+    }
     if (id) {
       tryOpenDetailById(id);
     }
@@ -1111,8 +1136,11 @@ const editBtn = document.getElementById('detailEditBtn');
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("message", (event) => {
       if (event.data?.type === "OPEN_REMINDER_FULLSCREEN") {
-        const id = event.data.payload?.id || "";
-        if (id && typeof tryOpenDetailById === "function") {
+        const payload = event.data.payload || {};
+        const id = payload.id || "";
+        if (payload.fullscreen) {
+          tryOpenFullscreenByPayload(payload);
+        } else if (id && typeof tryOpenDetailById === "function") {
           tryOpenDetailById(id);
         }
       }
