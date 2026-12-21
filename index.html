@@ -849,15 +849,16 @@ const editBtn = document.getElementById('detailEditBtn');
     }
 
     function switchTab(tab) {
-      if (arguments[0] === 'alarm') arguments[0] = 'home';
+      if (tab === 'alarm') tab = 'home';
       const banner = document.getElementById('bloomBanner');
       if (banner) banner.classList.toggle('hidden', tab !== 'home');
       const growingHeader = document.getElementById('growingHeader');
       if (growingHeader) growingHeader.classList.toggle('hidden', tab !== 'home');
-      ['home', 'register', 'alarm', 'report', 'archive'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      ['home', 'register', 'report', 'archive'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
       });
-      ['home', 'register', 'alarm', 'report'].forEach(t => {
+      ['home', 'register', 'report'].forEach(t => {
         document.getElementById(`nav-${t}`)?.classList.toggle('active', t === tab);
       });
       renderAll();
