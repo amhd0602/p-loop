@@ -618,12 +618,14 @@ input[type="time"]::-webkit-date-and-time-value {
         return;
       }
 
+      const beforeRemind = [item.remindDate, item.remindTime, item.repeatMode].join('|');
       item.who = who || item.who;
       item.title = title;
       item.receivedDate = document.getElementById('editReceivedDate').value || '';
       item.remindDate = document.getElementById('editRemindDate').value || '';
       item.remindTime = document.getElementById('editRemindTime').value || '';
       item.repeatMode = document.getElementById('editRepeatMode').value || 'none';
+      if (beforeRemind !== [item.remindDate, item.remindTime, item.repeatMode].join('|')) item.remindUpdatedAt = new Date().toISOString();
       item.photo = editPhotoData || '';
 
       savePromises();
@@ -1188,7 +1190,8 @@ const editBtn = document.getElementById('detailEditBtn');
           partner: item?.who || item?.partner || "相手未設定",
           title: item?.title || item?.content || item?.text || "約束の内容",
           remindAt: buildRemindAt(item),
-          repeatMode: item?.repeatMode || "none"
+          repeatMode: item?.repeatMode || "none",
+          remindUpdatedAt: item?.remindUpdatedAt || ""
         }))
         .filter(r => r.remindAt);
     } catch (_) {
