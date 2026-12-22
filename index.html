@@ -1253,8 +1253,35 @@ const editBtn = document.getElementById('detailEditBtn');
     }
   };
 
+  const AUTO_RESYNC_COOLDOWN_MS = 60 * 1000;
+  let autoResyncInFlight = null;
+  let lastAutoResyncAt = 0;
+
+  function triggerAutoResync() {
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    const now = Date.now();
+    if (now - lastAutoResyncAt < AUTO_RESYNC_COOLDOWN_MS) return;
+    if (autoResyncInFlight) return autoResyncInFlight;
+
+    autoResyncInFlight = window.syncPushSubscriptionAndReminders()
+      .then(() => {
+        lastAutoResyncAt = Date.now();
+      })
+      .catch(() => {})
+      .finally(() => {
+        autoResyncInFlight = null;
+      });
+    return autoResyncInFlight;
+  }
+
   window.addEventListener("load", () => {
-    setTimeout(() => window.syncPushSubscriptionAndReminders().catch(() => {}), 800);
+    setTimeout(triggerAutoResync, 800);
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) triggerAutoResync();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") triggerAutoResync();
   });
 })();
 </script>
