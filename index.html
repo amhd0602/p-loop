@@ -609,14 +609,12 @@ input[type="time"]::-webkit-date-and-time-value {
         fileInput.onchange = (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            editPhotoData = String(reader.result || '');
+          readFileAsDataURL(file).then((dataUrl) => {
+            editPhotoData = dataUrl;
             preview.src = editPhotoData;
             preview.classList.remove('hidden');
             clearBtn.classList.remove('hidden');
-          };
-          reader.readAsDataURL(file);
+          });
         };
       }
       if (clearBtn) {
