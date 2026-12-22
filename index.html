@@ -1124,6 +1124,7 @@ const editBtn = document.getElementById('detailEditBtn');
         const payload = event.data.payload || {};
         fullscreenOpenedFromQuery = false;
         detailOpenedFromQuery = false;
+        if (typeof showToast === "function") showToast("通知メッセージ受信");
         const id = payload.id || "";
         if (payload.fullscreen) {
           tryOpenFullscreenByPayload(payload);
