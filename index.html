@@ -335,6 +335,7 @@ input[type="time"]::-webkit-date-and-time-value {
           <option value="semiannually">6か月ごと</option>
           <option value="yearly">毎年</option>
         </select>
+        <p id="promiseQuotaText" class="muted" style="font-size:12px;margin:0 0 10px;"></p>
         <button class="btn-primary" onclick="addPromise()">登録</button>
       </div>
     </section>
@@ -416,7 +417,28 @@ input[type="time"]::-webkit-date-and-time-value {
       });
     }
 
+    const FREE_PROMISE_LIMIT = 3;
+    function isFreePlan() {
+      return localStorage.getItem("p_loop_plan") !== "pro";
+    }
+    function getGrowingPromiseCount() {
+      return promises.filter(p => p.stage !== "Bloom").length;
+    }
+    function updatePromiseQuotaUI() {
+      const el = document.getElementById("promiseQuotaText");
+      if (!el) return;
+      if (!isFreePlan()) {
+        el.textContent = "有料版：登録数制限なし";
+        return;
+      }
+      const count = getGrowingPromiseCount();
+      el.textContent = `無償版の進行中枠：${count} / ${FREE_PROMISE_LIMIT} 件`;
+    }
     async function addPromise() {
+      if (isFreePlan() && getGrowingPromiseCount() >= FREE_PROMISE_LIMIT) {
+        showToast("無償版で登録できる進行中の約束は3件までです。完了するか有料版をご検討ください。");
+        return;
+      }
       const who = document.getElementById('who').value.trim() || '大切な人';
       const title = document.getElementById('title').value.trim();
       const triggerText = (document.getElementById('triggerText')?.value || '').trim() || '一歩踏み出そう！';
@@ -861,6 +883,7 @@ const editBtn = document.getElementById('detailEditBtn');
       renderAlarm();
       renderReport();
       renderArchive();
+      updatePromiseQuotaUI();
     }
 
     function switchTab(tab) {
