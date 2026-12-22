@@ -1572,6 +1572,20 @@ const editBtn = document.getElementById('detailEditBtn');
         `写真データ合計：約${(photoTotal / 1024 / 1024).toFixed(2)} MB\n\n` +
         `${photoLines}\n\n` +
         `ストレージ情報：${storageInfo}`;
+
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        let swVer = "取得できません";
+        if (reg?.active?.scriptURL) {
+          const txt = await (await fetch(reg.active.scriptURL, { cache: "no-store" })).text();
+          swVer = (txt.split("\n")[0] || "").trim();
+        }
+        out.textContent +=
+          `\n\nSW(公開されている版)：${swVer}` +
+          `\nSW状態：active=${reg?.active?.state || "なし"} / waiting=${reg?.waiting ? "あり" : "なし"} / controller=${navigator.serviceWorker.controller ? "あり" : "なし"}`;
+      } catch (e2) {
+        out.textContent += `\n\nSW診断エラー：${e2?.message || e2}`;
+      }
     } catch (e) {
       out.textContent = `診断エラー：${e?.message || e}`;
     }
