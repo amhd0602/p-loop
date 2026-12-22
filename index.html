@@ -427,7 +427,30 @@ input[type="time"]::-webkit-date-and-time-value {
       return new Promise((resolve) => {
         if (!file) return resolve('');
         const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onload = () => {
+          const original = String(reader.result || '');
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const MAX = 1024;
+              const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+              const w = Math.round(img.width * scale);
+              const h = Math.round(img.height * scale);
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#fff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.7));
+            } catch (_) {
+              resolve(original);
+            }
+          };
+          img.onerror = () => resolve(original);
+          img.src = original;
+        };
         reader.onerror = () => resolve('');
         reader.readAsDataURL(file);
       });
