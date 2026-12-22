@@ -1201,6 +1201,20 @@ const editBtn = document.getElementById('detailEditBtn');
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
     if (Notification.permission !== "granted") return;
 
+    // --- 一時デバッグ: extractReminders() ---
+    try {
+      const rawText = localStorage.getItem("p_loop_promises_v2");
+      const parsed = rawText ? JSON.parse(rawText) : null;
+      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
+      const notBloom = list.filter(item => item?.stage !== "Bloom");
+      const extracted = extractReminders();
+      const debugMsg = `raw:${list.length} / 未完了:${notBloom.length} / 送信:${extracted.length}`;
+      console.warn("[push-debug]", { deviceId: getDeviceId(), listCount: list.length, notBloomCount: notBloom.length, extractedCount: extracted.length });
+      if (extracted.length === 0 && typeof showToast === "function") showToast(`同期0件 (${debugMsg})`);
+    } catch (e) {
+      if (typeof showToast === "function") showToast(`同期読込エラー: ${e?.message || e}`);
+    }
+
     let reg = await navigator.serviceWorker.getRegistration();
     if (!reg) {
       reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
