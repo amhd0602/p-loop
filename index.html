@@ -645,7 +645,7 @@ input[type="time"]::-webkit-date-and-time-value {
 
     function copyReport(text) {
       if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('進捗報告文をコピーしました'));
+        navigator.clipboard.writeText(text).then(() => showToast('進捗内容をコピーしました'));
       } else {
         showToast('進捗報告文を選択してコピーしてください');
       }
@@ -844,7 +844,7 @@ const editBtn = document.getElementById('detailEditBtn');
           <div class="muted" style="margin:0 0 10px;">宛先：${recipient}</div>
           <textarea id="reportDraft"></textarea>
           <div class="row">
-            <button class="btn-primary" onclick="copyReport(document.getElementById('reportDraft').value)">進捗報告文をコピー</button>
+            <button class="btn-primary" onclick="copyReport(document.getElementById('reportDraft').value)">進捗内容をコピー</button>
           </div>
         </div>
       `;
