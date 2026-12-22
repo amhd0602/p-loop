@@ -436,7 +436,7 @@ input[type="time"]::-webkit-date-and-time-value {
     }
     async function addPromise() {
       if (isFreePlan() && getGrowingPromiseCount() >= FREE_PROMISE_LIMIT) {
-        showToast("無償版で登録できる進行中の約束は3件までです。完了するか有料版をご検討ください。");
+        const m = document.getElementById("freeLimitModal"); if (m) m.style.display = "flex"; else showToast("無償版で登録できる進行中の約束は3件までです。");
         return;
       }
       const who = document.getElementById('who').value.trim() || '大切な人';
@@ -1503,5 +1503,18 @@ const editBtn = document.getElementById('detailEditBtn');
   }
 })();
 </script>
+
+  <div id="freeLimitModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#1c1c1e;color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:16px;max-width:340px;width:100%;padding:22px 20px;box-shadow:0 12px 32px rgba(0,0,0,0.45);text-align:center;">
+      <h3 style="margin:0 0 10px;font-size:17px;font-weight:700;">無償版の登録上限（3件）</h3>
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:rgba(255,255,255,0.85);">
+        進行中の約束は3件まで登録できます。<br>
+        どれかを完了して枠を空けるか、<br>
+        有料版のご利用をご検討ください。
+      </p>
+      <button type="button" class="btn-primary" style="width:100%;" onclick="document.getElementById('freeLimitModal').style.display='none'">閉じる</button>
+    </div>
+  </div>
+
 </body>
 </html>
