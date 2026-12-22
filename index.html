@@ -380,17 +380,7 @@ input[type="time"]::-webkit-date-and-time-value {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return [{
-        id: 'demo-1',
-        who: '大切な人',
-        title: '5分だけ片付けて写真を撮る',
-        triggerText: '少しだけでも動けたら十分だよ。',
-        stage: 'Seed',
-        actions: 0,
-        photo: '',
-        createdAt: new Date().toISOString(),
-        bloomedAt: null
-      }];
+      return [];
     }
 
     function savePromises() {
