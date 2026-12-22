@@ -1122,6 +1122,8 @@ const editBtn = document.getElementById('detailEditBtn');
     navigator.serviceWorker.addEventListener("message", (event) => {
       if (event.data?.type === "OPEN_REMINDER_FULLSCREEN") {
         const payload = event.data.payload || {};
+        fullscreenOpenedFromQuery = false;
+        detailOpenedFromQuery = false;
         const id = payload.id || "";
         if (payload.fullscreen) {
           tryOpenFullscreenByPayload(payload);
