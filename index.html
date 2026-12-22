@@ -400,6 +400,7 @@ input[type="time"]::-webkit-date-and-time-value {
       } catch (e) {
         alert('保存失敗: ' + (e && e.name) + ' / ' + (e && e.message) + ' / 件数=' + promises.length + ' / サイズ=' + Math.round(JSON.stringify(promises).length / 1024) + 'KB');
         alert('保存失敗: ' + (e && e.name) + ' / ' + (e && e.message) + ' / 件数=' + promises.length + ' / サイズ=' + Math.round(JSON.stringify(promises).length / 1024) + 'KB');
+        alert('保存失敗: ' + (e && e.name) + ' / ' + (e && e.message) + ' / 件数=' + promises.length + ' / サイズ=' + Math.round(JSON.stringify(promises).length / 1024) + 'KB');
         showToast('保存容量の上限に近づいています');
       }
     }
