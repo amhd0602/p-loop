@@ -1384,7 +1384,7 @@ const editBtn = document.getElementById('detailEditBtn');
     const statusEl = document.getElementById('notifSetupStatusText');
     if (!hintEl) return;
 
-    if (perm === 'granted') {
+    if (perm === 'granted' && !standalone) {
       hintEl.style.display = 'none';
       if (guideEl) guideEl.style.display = 'none';
       return;
