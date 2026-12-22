@@ -432,7 +432,7 @@ input[type="time"]::-webkit-date-and-time-value {
         return;
       }
       const count = getGrowingPromiseCount();
-      el.textContent = `無償版の進行中枠：${count} / ${FREE_PROMISE_LIMIT} 件`;
+      el.textContent = `無償版の利用枠：${count} / ${FREE_PROMISE_LIMIT} 件`;
     }
     async function addPromise() {
       if (isFreePlan() && getGrowingPromiseCount() >= FREE_PROMISE_LIMIT) {
