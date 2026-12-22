@@ -1,4 +1,4 @@
-// sw-version: 2026-12-21-modal
+// sw-version: 2026-12-22-fullscreen-msg
 self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
@@ -49,6 +49,12 @@ self.addEventListener("notificationclick", (event) => {
 
     for (const client of windowClients) {
       if (client.url.startsWith(scope)) {
+        try {
+          client.postMessage({
+            type: "OPEN_REMINDER_FULLSCREEN",
+            payload: { id: d.id || "", partner: d.partner || "", title: d.title || "", when: d.when || "", fullscreen: true }
+          });
+        } catch (_) {}
         if ("navigate" in client) {
           try {
             await client.navigate(url.toString());
