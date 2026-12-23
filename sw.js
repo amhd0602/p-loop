@@ -1,4 +1,4 @@
-// sw-version: 2026-12-23-cleanup
+// sw-version: 2026-12-23-openwindow-first
 self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
@@ -47,6 +47,13 @@ self.addEventListener("notificationclick", (event) => {
       includeUncontrolled: true
     });
 
+    if (self.clients.openWindow) {
+      try {
+        const w = await self.clients.openWindow(url.toString());
+        if (w) return;
+      } catch (_) {}
+    }
+
     for (const client of windowClients) {
       if (client.url.startsWith(scope)) {
         try {
@@ -55,20 +62,11 @@ self.addEventListener("notificationclick", (event) => {
             payload: { id: d.id || "", partner: d.partner || "", title: d.title || "", when: d.when || "", fullscreen: true }
           });
         } catch (_) {}
-        if ("navigate" in client) {
-          try {
-            await client.navigate(url.toString());
-          } catch (_) {}
-        }
         if ("focus" in client) {
           await client.focus();
           return;
         }
       }
-    }
-
-    if (self.clients.openWindow) {
-      await self.clients.openWindow(url.toString());
     }
   })());
 });
