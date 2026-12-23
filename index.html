@@ -398,9 +398,6 @@ input[type="time"]::-webkit-date-and-time-value {
           }
         }, 300);
       } catch (e) {
-        alert('保存失敗: ' + (e && e.name) + ' / ' + (e && e.message) + ' / 件数=' + promises.length + ' / サイズ=' + Math.round(JSON.stringify(promises).length / 1024) + 'KB');
-        alert('保存失敗: ' + (e && e.name) + ' / ' + (e && e.message) + ' / 件数=' + promises.length + ' / サイズ=' + Math.round(JSON.stringify(promises).length / 1024) + 'KB');
-        alert('保存失敗: ' + (e && e.name) + ' / ' + (e && e.message) + ' / 件数=' + promises.length + ' / サイズ=' + Math.round(JSON.stringify(promises).length / 1024) + 'KB');
         showToast('保存容量の上限に近づいています');
       }
     }
@@ -1153,7 +1150,6 @@ const editBtn = document.getElementById('detailEditBtn');
         const payload = event.data.payload || {};
         fullscreenOpenedFromQuery = false;
         detailOpenedFromQuery = false;
-        try { fetch("https://p-loop-push.amhd0602-ploop.workers.dev/ping?e=page-msg&t=" + Date.now(), { mode: "no-cors" }); } catch (_) {}
         const id = payload.id || "";
         if (payload.fullscreen) {
           tryOpenFullscreenByPayload(payload);
@@ -1163,27 +1159,6 @@ const editBtn = document.getElementById('detailEditBtn');
       }
     });
   }
-
-  let lastPendingAt = 0;
-  async function pollPendingReminder() {
-    if (document.visibilityState !== "visible") return;
-    const base = window.__ploopWorkerBase;
-    if (!base || !base.startsWith("https://") || typeof window.__ploopGetDeviceId !== "function") return;
-    try {
-      const r = await fetch(`${base}/pending?deviceId=${encodeURIComponent(window.__ploopGetDeviceId())}`, { cache: "no-store" });
-      if (!r.ok) return;
-      const data = await r.json();
-      const p = data && data.pending;
-      if (!p || !p.at || p.at <= lastPendingAt) return;
-      lastPendingAt = p.at;
-      fullscreenOpenedFromQuery = false;
-      tryOpenFullscreenByPayload({ id: p.id || "", partner: p.partner || "", title: p.title || "", when: p.when || "", fullscreen: true });
-    } catch (_) {}
-  }
-  setInterval(pollPendingReminder, 15000);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") pollPendingReminder();
-  });
 
   window.addEventListener("DOMContentLoaded", openFromQuery);
   window.addEventListener("load", openFromQuery);
@@ -1199,11 +1174,9 @@ const editBtn = document.getElementById('detailEditBtn');
 /* P-LOOP-PUSH-SYNC */
 (function() {
   const WORKER_BASE = "https://p-loop-push.amhd0602-ploop.workers.dev";
-  window.__ploopWorkerBase = WORKER_BASE;
   const VAPID_PUBLIC_KEY = "BLSPq6H9X9dD-wFUY7FcaBWrEdrLFzSnzuhf5w0HldJNNivB8PaFDMbufk6JmXsAk1VqIQvrApCTdOPSMamsNEQ";
   const DEVICE_ID_KEY = "p_loop_device_id_v1";
 
-  window.__ploopGetDeviceId = function() { return getDeviceId(); };
   function getDeviceId() {
     let id = localStorage.getItem(DEVICE_ID_KEY);
     if (!id) {
@@ -1605,7 +1578,6 @@ const editBtn = document.getElementById('detailEditBtn');
               resolve(ev.data.version);
             }
           });
-          (reg && reg.active ? reg.active : null)?.postMessage({ type: "GET_SW_VERSION" });
         });
         out.textContent += `\n\n実際に動いているSWの版：${runningVer}`;
         let swVer = "取得できません";
