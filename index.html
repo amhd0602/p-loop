@@ -1153,6 +1153,7 @@ const editBtn = document.getElementById('detailEditBtn');
         const payload = event.data.payload || {};
         fullscreenOpenedFromQuery = false;
         detailOpenedFromQuery = false;
+        try { fetch("https://p-loop-push.amhd0602-ploop.workers.dev/ping?e=page-msg&t=" + Date.now(), { mode: "no-cors" }); } catch (_) {}
         const id = payload.id || "";
         if (payload.fullscreen) {
           tryOpenFullscreenByPayload(payload);

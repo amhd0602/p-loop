@@ -1,7 +1,7 @@
-// sw-version: 2026-12-23-push-open
+// sw-version: 2026-12-23-push-ping
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "GET_SW_VERSION" && event.source) {
-    event.source.postMessage({ type: "SW_VERSION", version: "2026-12-23-push-open" });
+    event.source.postMessage({ type: "SW_VERSION", version: "2026-12-23-push-ping" });
   }
 });
 
@@ -29,6 +29,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil((async () => {
     try {
       const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      try { await fetch("https://p-loop-push.amhd0602-ploop.workers.dev/ping?e=push&n=" + list.length + "&v=" + encodeURIComponent(list.map(c => c.visibilityState).join(",")) + "&t=" + Date.now(), { mode: "no-cors" }); } catch (_) {}
       for (const c of list) {
         if (c.visibilityState === "visible") {
           c.postMessage({
