@@ -1167,9 +1167,10 @@ const editBtn = document.getElementById('detailEditBtn');
   let lastPendingAt = 0;
   async function pollPendingReminder() {
     if (document.visibilityState !== "visible") return;
-    if (typeof WORKER_BASE === "undefined" || !WORKER_BASE.startsWith("https://")) return;
+    const base = window.__ploopWorkerBase;
+    if (!base || !base.startsWith("https://") || typeof window.__ploopGetDeviceId !== "function") return;
     try {
-      const r = await fetch(`${WORKER_BASE}/pending?deviceId=${encodeURIComponent(getDeviceId())}`, { cache: "no-store" });
+      const r = await fetch(`${base}/pending?deviceId=${encodeURIComponent(window.__ploopGetDeviceId())}`, { cache: "no-store" });
       if (!r.ok) return;
       const data = await r.json();
       const p = data && data.pending;
@@ -1198,9 +1199,11 @@ const editBtn = document.getElementById('detailEditBtn');
 /* P-LOOP-PUSH-SYNC */
 (function() {
   const WORKER_BASE = "https://p-loop-push.amhd0602-ploop.workers.dev";
+  window.__ploopWorkerBase = WORKER_BASE;
   const VAPID_PUBLIC_KEY = "BLSPq6H9X9dD-wFUY7FcaBWrEdrLFzSnzuhf5w0HldJNNivB8PaFDMbufk6JmXsAk1VqIQvrApCTdOPSMamsNEQ";
   const DEVICE_ID_KEY = "p_loop_device_id_v1";
 
+  window.__ploopGetDeviceId = function() { return getDeviceId(); };
   function getDeviceId() {
     let id = localStorage.getItem(DEVICE_ID_KEY);
     if (!id) {
