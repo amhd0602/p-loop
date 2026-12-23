@@ -1,7 +1,7 @@
-// sw-version: 2026-12-22-diag
+// sw-version: 2026-12-22-ping
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "GET_SW_VERSION" && event.source) {
-    event.source.postMessage({ type: "SW_VERSION", version: "2026-12-22-diag" });
+    event.source.postMessage({ type: "SW_VERSION", version: "2026-12-22-ping" });
   }
 });
 
@@ -52,6 +52,10 @@ self.addEventListener("notificationclick", (event) => {
       type: "window",
       includeUncontrolled: true
     });
+
+    try {
+      await fetch("https://p-loop-push.amhd0602-ploop.workers.dev/ping?e=click&n=" + windowClients.length + "&v=" + encodeURIComponent(windowClients.map(c => c.visibilityState).join(",")) + "&t=" + Date.now(), { mode: "no-cors" });
+    } catch (_) {}
 
     try {
       await self.registration.showNotification("診断: タップ受信", {
