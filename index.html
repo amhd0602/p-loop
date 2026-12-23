@@ -1164,6 +1164,26 @@ const editBtn = document.getElementById('detailEditBtn');
     });
   }
 
+  let lastPendingAt = 0;
+  async function pollPendingReminder() {
+    if (document.visibilityState !== "visible") return;
+    if (typeof WORKER_BASE === "undefined" || !WORKER_BASE.startsWith("https://")) return;
+    try {
+      const r = await fetch(`${WORKER_BASE}/pending?deviceId=${encodeURIComponent(getDeviceId())}`, { cache: "no-store" });
+      if (!r.ok) return;
+      const data = await r.json();
+      const p = data && data.pending;
+      if (!p || !p.at || p.at <= lastPendingAt) return;
+      lastPendingAt = p.at;
+      fullscreenOpenedFromQuery = false;
+      tryOpenFullscreenByPayload({ id: p.id || "", partner: p.partner || "", title: p.title || "", when: p.when || "", fullscreen: true });
+    } catch (_) {}
+  }
+  setInterval(pollPendingReminder, 15000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") pollPendingReminder();
+  });
+
   window.addEventListener("DOMContentLoaded", openFromQuery);
   window.addEventListener("load", openFromQuery);
   window.addEventListener("pageshow", openFromQuery);
