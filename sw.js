@@ -1,4 +1,4 @@
-// sw-version: 2026-12-22-fullscreen-msg
+// sw-version: 2026-12-22-diag
 self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
@@ -46,6 +46,13 @@ self.addEventListener("notificationclick", (event) => {
       type: "window",
       includeUncontrolled: true
     });
+
+    try {
+      await self.registration.showNotification("診断: タップ受信", {
+        body: "scope=" + scope + " / windows=" + windowClients.length + " / " + windowClients.map(c => c.url + "(" + c.visibilityState + ")").join(" | "),
+        tag: "ploop-diag"
+      });
+    } catch (_) {}
 
     for (const client of windowClients) {
       if (client.url.startsWith(scope)) {
