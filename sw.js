@@ -1,7 +1,7 @@
-// sw-version: 2026-12-22-ping
+// sw-version: 2026-12-23-push-open
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "GET_SW_VERSION" && event.source) {
-    event.source.postMessage({ type: "SW_VERSION", version: "2026-12-22-ping" });
+    event.source.postMessage({ type: "SW_VERSION", version: "2026-12-23-push-open" });
   }
 });
 
@@ -26,14 +26,25 @@ self.addEventListener("push", (event) => {
   const when = data.when || "";
   const id = data.id || "";
 
-  event.waitUntil(
-    self.registration.showNotification(`⏰ ${partner}との約束`, {
+  event.waitUntil((async () => {
+    try {
+      const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const c of list) {
+        if (c.visibilityState === "visible") {
+          c.postMessage({
+            type: "OPEN_REMINDER_FULLSCREEN",
+            payload: { id, partner, title, when, fullscreen: true }
+          });
+        }
+      }
+    } catch (_) {}
+    await self.registration.showNotification(`⏰ ${partner}との約束`, {
       body: when ? `${title}（${when}）` : title,
       tag: `ploop-${id || Date.now()}`,
       renotify: true,
       data: { id, partner, title, when }
-    })
-  );
+    });
+  })());
 });
 
 self.addEventListener("notificationclick", (event) => {
