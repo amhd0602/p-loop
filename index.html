@@ -303,8 +303,6 @@ input[type="time"]::-webkit-date-and-time-value {
     <div id="growingHeader" class="section-title" style="font-weight:700;margin:12px 0 8px;font-size:15px;">育てている約束（<span id="growingCount">0</span>件）</div>
 
     <div class="card" style="margin-bottom:12px;">
-      <button type="button" class="btn-ghost" onclick="window.runStorageDiagnostic()">保存データを診断</button>
-      <pre id="ploopStorageDiagnostic" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:8px 0 0;"></pre>
     </div>
 
     <section id="view-home"></section>
@@ -1546,77 +1544,6 @@ const editBtn = document.getElementById('detailEditBtn');
     }
   };
 
-  window.runStorageDiagnostic = async function() {
-    const out = document.getElementById("ploopStorageDiagnostic");
-    if (!out) return;
-
-    out.textContent = "診断中...";
-
-    try {
-      const key = "p_loop_promises_v2";
-      const raw = localStorage.getItem(key) || "[]";
-      const list = JSON.parse(raw);
-      const items = Array.isArray(list) ? list : (Array.isArray(list?.items) ? list.items : []);
-      const bytes = new Blob([raw]).size;
-      const photos = items
-        .filter(x => typeof x?.photo === "string" && x.photo.startsWith("data:"))
-        .map(x => ({
-          title: x.title || "内容未設定",
-          bytes: Math.floor(x.photo.length * 3 / 4)
-        }));
-
-      let storageInfo = "取得できませんでした";
-      if (navigator.storage?.estimate) {
-        const estimate = await navigator.storage.estimate();
-        storageInfo =
-          `使用量：約${(estimate.usage / 1024 / 1024).toFixed(2)} MB / ` +
-          `割当量：約${(estimate.quota / 1024 / 1024).toFixed(2)} MB`;
-      }
-
-      const photoTotal = photos.reduce((sum, x) => sum + x.bytes, 0);
-      const photoLines = photos.length
-        ? photos.map((x, i) =>
-            `${i + 1}. ${x.title}: 約${(x.bytes / 1024 / 1024).toFixed(2)} MB`
-          ).join("\n")
-        : "写真データはありません";
-
-      out.textContent =
-        `保存件数：${items.length}件\n` +
-        `写真付き：約${photos.length}件\n` +
-        `約束データ全体：約${(bytes / 1024 / 1024).toFixed(2)} MB\n` +
-        `写真データ合計：約${(photoTotal / 1024 / 1024).toFixed(2)} MB\n\n` +
-        `${photoLines}\n\n` +
-        `ストレージ情報：${storageInfo}`;
-
-      try {
-        const reg = await navigator.serviceWorker.getRegistration();
-        const runningVer = await new Promise((resolve) => {
-          const t = setTimeout(() => resolve("応答なし(古い版の可能性)"), 2000);
-          navigator.serviceWorker.addEventListener("message", function h(ev) {
-            if (ev.data && ev.data.type === "SW_VERSION") {
-              clearTimeout(t);
-              navigator.serviceWorker.removeEventListener("message", h);
-              resolve(ev.data.version);
-            }
-          });
-        });
-        out.textContent += `\n\n実際に動いているSWの版：${runningVer}`;
-        let swVer = "取得できません";
-        if (reg?.active?.scriptURL) {
-          const txt = await (await fetch(reg.active.scriptURL, { cache: "no-store" })).text();
-          swVer = (txt.split("\n")[0] || "").trim();
-        }
-        out.textContent +=
-          `\n\nSW(公開されている版)：${swVer}` +
-          `\nSW状態：active=${reg?.active?.state || "なし"} / waiting=${reg?.waiting ? "あり" : "なし"} / controller=${navigator.serviceWorker.controller ? "あり" : "なし"}`;
-      } catch (e2) {
-        out.textContent += `\n\nSW診断エラー：${e2?.message || e2}`;
-      }
-    } catch (e) {
-      out.textContent = `診断エラー：${e?.message || e}`;
-    }
-  };
-
   window.openNotifModal = function() {
     const supported = ('Notification' in window) && ('serviceWorker' in navigator);
     const perm = supported ? Notification.permission : 'unsupported';
@@ -1641,8 +1568,6 @@ const editBtn = document.getElementById('detailEditBtn');
         <div class="muted" style="margin-bottom:10px;">現在の状態：${statusLabel}</div>
         ${!standalone ? '<div class="muted" style="margin-bottom:12px;">Safariの共有ボタンから「ホーム画面に追加」し、追加したアイコンを開き、通知を許可してください。</div>' : ''}
         <div style="margin:12px 0;padding:10px;border:1px solid rgba(128,128,128,.3);border-radius:10px;">
-          <button type="button" class="btn-ghost" onclick="window.runStorageDiagnostic()">保存データを診断</button>
-          <pre id="ploopStorageDiagnostic" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:8px 0 0;"></pre>
         </div>
         <div class="row" style="justify-content:flex-end;gap:8px;">
           ${(standalone && perm === 'default') ? '<button type="button" class="btn-primary" onclick="enableNotificationsFromUI();document.getElementById(\'notifInfoModal\').remove();">通知を有効にする</button>' : ''}
