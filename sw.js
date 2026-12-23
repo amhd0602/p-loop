@@ -1,4 +1,10 @@
 // sw-version: 2026-12-22-diag
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "GET_SW_VERSION" && event.source) {
+    event.source.postMessage({ type: "SW_VERSION", version: "2026-12-22-diag" });
+  }
+});
+
 self.addEventListener("install", (event) => {
   self.skipWaiting();
 });

@@ -1573,6 +1573,18 @@ const editBtn = document.getElementById('detailEditBtn');
 
       try {
         const reg = await navigator.serviceWorker.getRegistration();
+        const runningVer = await new Promise((resolve) => {
+          const t = setTimeout(() => resolve("応答なし(古い版の可能性)"), 2000);
+          navigator.serviceWorker.addEventListener("message", function h(ev) {
+            if (ev.data && ev.data.type === "SW_VERSION") {
+              clearTimeout(t);
+              navigator.serviceWorker.removeEventListener("message", h);
+              resolve(ev.data.version);
+            }
+          });
+          (reg && reg.active ? reg.active : null)?.postMessage({ type: "GET_SW_VERSION" });
+        });
+        out.textContent += `\n\n実際に動いているSWの版：${runningVer}`;
         let swVer = "取得できません";
         if (reg?.active?.scriptURL) {
           const txt = await (await fetch(reg.active.scriptURL, { cache: "no-store" })).text();
