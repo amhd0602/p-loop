@@ -1097,6 +1097,7 @@ const editBtn = document.getElementById('detailEditBtn');
 
   let detailOpenedFromQuery = false;
   let fullscreenOpenedFromQuery = false;
+  window.__ploopOpenFullscreen = function(payload) { fullscreenOpenedFromQuery = false; tryOpenFullscreenByPayload(payload); };
 
   function tryOpenFullscreenByPayload(payload, attempt = 0) {
     if (fullscreenOpenedFromQuery) return;
@@ -1226,6 +1227,26 @@ const editBtn = document.getElementById('detailEditBtn');
       return [];
     }
   }
+
+  async function checkUnseenReminder() {
+    if (document.visibilityState !== "visible") return;
+    if (typeof window.__ploopOpenFullscreen !== "function") return;
+    try {
+      const r = await fetch(`${WORKER_BASE}/pending?deviceId=${encodeURIComponent(getDeviceId())}`, { cache: "no-store" });
+      if (!r.ok) return;
+      const data = await r.json();
+      const p = data && data.pending;
+      if (!p || !p.at) return;
+      let seen = 0;
+      try { seen = Number(localStorage.getItem("p_loop_seen_pending_at") || "0"); } catch (_) {}
+      if (p.at <= seen) return;
+      try { localStorage.setItem("p_loop_seen_pending_at", String(p.at)); } catch (_) {}
+      window.__ploopOpenFullscreen({ id: p.id || "", partner: p.partner || "", title: p.title || "", when: p.when || "", fullscreen: true });
+    } catch (_) {}
+  }
+  document.addEventListener("visibilitychange", checkUnseenReminder);
+  window.addEventListener("pageshow", checkUnseenReminder);
+  window.addEventListener("load", () => setTimeout(checkUnseenReminder, 1000));
 
   window.syncPushSubscriptionAndReminders = async function() {
     if (!WORKER_BASE.startsWith("https://")) return;
